@@ -75,6 +75,70 @@ Không chỉ căn cứ việc đề có gọi đúng tên lớp hay không: ChiT
 
 **Phòng tránh:** khi thêm/đổi lớp, đối chiếu lần lượt danh sách thực thể, hình phân tích, hình thiết kế chức năng, hình chi tiết thực thể, gói và mô hình VP. Phân biệt số lớp trong mô hình với số bảng lưu trữ; không bỏ lớp khỏi phân tích chỉ vì lớp không có bảng riêng.
 
+## 8. Thiếu View chọn báo cáo trước View thống kê
+
+**Sai sót trong Đề 4–6:** kịch bản có bước chọn menu Xem báo cáo rồi chọn loại thống kê, nhưng thiết kế chỉ có View thống kê cụ thể, chưa thể hiện màn hình chọn báo cáo theo cách tách lớp biên từng màn hình đang dùng.
+
+**Hướng bổ sung:** BaoCaoView nhận thao tác chọn loại báo cáo và mở ThongKeTaiLieuView (Đề 4), ThongKeDocGiaView (Đề 5) hoặc ThongKeNhaCungCapView (Đề 6). Dùng association điều hướng từ View chọn báo cáo đến View thống kê, không dùng kế thừa.
+
+**Đã sửa ngày 02/12/2026:** bổ sung BaoCaoView vào mô hình VP của cả Đề 4–6, có thuộc tính nút chọn báo cáo, tham chiếu View đích và phương thức điều hướng. Đồng bộ kịch bản, bảng trách nhiệm lớp, luồng điều hướng và gói View.baoCao trong bài Markdown; xuất lại hình thiết kế thống kê và hình gói bằng VP. Đã đối chiếu ảnh xuất, association điều hướng và các nội dung được giữ lại trước khi bàn giao.
+
+**Phòng tránh:** trước khi vẽ thiết kế, đối chiếu từng màn hình và chuyển màn hình của luồng chính với lớp biên tương ứng. Phân biệt View điều hướng, View thao tác nghiệp vụ và lớp thực thể; bổ sung View ở thiết kế/gói, không đưa vào phần thực thể hoặc ERD.
+
+## 9. Nhãn bội số sát hình thoi ở ảnh lớp thiết kế
+
+**Sai sót phát hiện trước khi bàn giao Đề 8:** quan hệ aggregation trong mô hình có bội số đúng, nhưng ảnh xuất thử đặt nhãn 0..* quá sát hình thoi, khiến ký tự cuối khó đọc.
+
+**Đã sửa ngày 02/12/2026:** chỉnh hai đường aggregation trong VP sang các đoạn gấp khúc đi từ cạnh dưới lớp, giữ nguyên quan hệ và bội số; xuất lại hình thiết kế thực thể, đối chiếu nhãn trên ảnh thực tế và kiểm tra mô hình trước khi bàn giao.
+
+**Phòng tránh:** kiểm tra cả dữ liệu mô hình và khả năng đọc của ảnh xuất; rà nhãn bội số, hình thoi, mũi tên, tên/thuộc tính/phương thức. Tái sử dụng bố cục cũ vẫn cần xem lại nhãn sau khi đổi tên, kích thước lớp hoặc kiểu quan hệ.
+
+**Áp dụng lại ở Đề 15:** bản xuất thử có nhãn 0..* sát hình thoi khi nối ngang từ SuatChieu. Đã đổi sang đường gấp khúc đi từ cạnh dưới trước khi bàn giao; giữ nguyên bội số/quan hệ.
+
+**Áp dụng ở Đề 16:** bản thử có hai nhãn bội số sát nhau ở lớp thực thể và nhãn 0..* sát hình thoi khi đường rẽ ngang ngay tại cạnh dưới lớp Ve. Đã đổi đường nối sang phía khác và cho đoạn đầu đi thẳng ra ngoài lớp trước khi rẽ; giữ nguyên quan hệ/bội số.
+
+## 10. Tái sử dụng phải xét lại cả ràng buộc của module nguồn
+
+**Làm rõ từ người dùng:** dùng lại cấu trúc đơn hàng không có nghĩa dùng nguyên thuộc tính của đề cũ; từng lớp chỉ giữ những trường liên quan trực tiếp tới module mới. Quy tắc này cũng áp dụng cho phương thức và ràng buộc dữ liệu.
+
+**Sai sót phát hiện ở bản thử Đề 9 trước khi bàn giao:** ERD lấy từ Đề 8 còn unique ghép (donHangId, matHangId), vốn phục vụ lựa chọn gộp dòng của giỏ hàng. Module Đề 9 đọc đơn có sẵn để xuất/in, không cần áp đặt quy tắc giỏ đó.
+
+**Đã sửa ngày 02/12/2026:** loại ràng buộc unique ghép khỏi mô hình VP/ERD Đề 9, xuất lại ảnh; đọc và tính trên tất cả các dòng theo donHangId. Danh sách thuộc tính, phương thức và bảng dữ liệu đã được rà theo từng bước tìm/xem chi tiết, chọn đơn, gán người giao, cập nhật trạng thái và in hóa đơn. Các thao tác tạo giỏ/submit/cập nhật mặt hàng của đề nguồn không được giữ trong thiết kế mới.
+
+**Phòng tránh:** dùng bảng đối chiếu trường–bước sử dụng trước khi vẽ. Sau tái sử dụng, kiểm tra thuộc tính, phương thức, quan hệ, bội số, nullability, unique/check và nội dung in. Ghi rõ phần đề yêu cầu và phần bài chọn cụ thể hóa; dùng lại tên lớp/định danh VP không thay thế việc rà phạm vi.
+
+## 11. Kiểm tra kiểu ngày giờ mà API VP thực sự hỗ trợ
+
+**Sai sót ở bản thử Đề 13:** truyền tên kiểu `datetime` vào API tạo cột VP theo cách tạo bảng chung, khiến quá trình tạo ERD dừng trước khi lưu/xuất bộ hình. Không thể lấy tên kiểu quen thuộc của CSDL làm bảo đảm API mô hình chấp nhận kiểu đó.
+
+**Đã sửa:** dùng `timestamp` được API hỗ trợ, giữ ngày và giờ bắt đầu của SuatChieu, đồng bộ TIMESTAMP trong bài và hình ERD; kiểm tra đủ 9 diagram, 18 ảnh và log hoàn thành trước khi bàn giao. Lớp thiết kế vẫn dùng LocalDateTime.
+
+**Phòng tránh:** với kiểu mới so với mẫu nguồn, kiểm tra kết quả setType và dữ liệu mô hình; không đổi sang DATE chỉ để công cụ chạy vì sẽ mất giờ chiếu. Kiểm tra log/đủ đầu ra, không chỉ dựa mã thoát tiến trình.
+
+## 12. Thêm lớp Service khiến bài ôn tập phức tạp không cần thiết
+
+**Sai sót trong Đề 13:** tách ThanhToanService và gói Service cho luồng mua vé, trong khi mức thiết kế View–DAO–Model mà người dùng muốn có thể thể hiện đủ bước ghi nhận thanh toán qua HoaDonDAO.
+
+**Đã sửa theo yêu cầu:** bỏ lớp/gói Service và thuộc tính tham chiếu trong MuaVeView; View gọi trực tiếp HoaDonDAO.xacNhanDaThanhToan sau kết quả thành công, gọi huyCho khi thất bại/hủy đã xác định. Đồng bộ kịch bản, bảng trách nhiệm, luồng thiết kế, gói và nhãn triển khai trong bài/vpp/ảnh hiện hành. Còn 14 Class, 17 Package; giữ đủ 9 biểu đồ.
+
+**Phòng tránh:** chọn mức thiết kế phù hợp bài tập trước khi thêm tầng/lớp. Một bước thanh toán không tự buộc có lớp Service riêng. Phân biệt phương thức DAO ghi nhận kết quả trong CSDL với việc thu tiền thực tế; việc chưa tách Service không cho phép coi cập nhật trạng thái là đã thu được tiền.
+
+## 13. Xóa hình gói chứa gói con trong VP ở chế độ không giao diện
+
+**Sai sót ở bản thử Đề 14:** xóa từng hình gói bằng deleteViewOnly khi biểu đồ có gói cha/con. VP mở luồng xác nhận xóa, gây HeadlessException và không xuất được bản hoàn chỉnh.
+
+**Đã sửa:** bỏ toàn bộ diagram gói nguồn trước khi chuyển các Class còn dùng ra gốc; xóa mô hình Package cũ sau đó dựng lại biểu đồ gói cho tập lớp Đề 14. Các diagram/class phù hợp khác vẫn dùng lại, mô hình và file Đề 13 không bị thay đổi.
+
+**Phòng tránh:** khi thao tác VP không giao diện, xác định API có thể mở xác nhận; không lặp thử cùng cách xóa gói lồng nhau. Nếu phải dựng lại một hình để tránh luồng tương tác, giữ các mô hình phù hợp còn lại và kiểm tra đủ diagram/ảnh trước bàn giao.
+
+## 14. Kiểu boolean của Java không bảo đảm là tên kiểu cột được VP chấp nhận
+
+**Sai sót ở bản thử Đề 15:** truyền `boolean` cho IDBColumn.setType của mẫu VP hiện tại; API trả false, quá trình tạo ERD dừng trước khi xuất đủ hình.
+
+**Đã sửa:** thuộc tính Phim.dangChieu vẫn là boolean trong lớp Java; cột CSDL/ERD dùng INT với CHECK dangChieu IN (0,1), DAO ánh xạ true/false ↔ 1/0. Đồng bộ bài và mô hình, kiểm tra đủ 9 diagram/18 ảnh và log hoàn thành.
+
+**Phòng tránh:** kiểm tra kiểu cột API thực sự hỗ trợ, không mặc định kiểu Java có cùng tên kiểu CSDL/VP. Khi dùng kiểu thay thế phải giữ ý nghĩa, ràng buộc miền giá trị và mô tả ánh xạ; không bỏ thuộc tính cần cho nghiệp vụ chỉ để công cụ chạy.
+
 ## Quy trình ghi nhận từ nay
 
 1. Khi người dùng chỉ ra sai sót hoặc trợ lý tự phát hiện sai sót ảnh hưởng bài làm, bổ sung một mục vào báo cáo này.
