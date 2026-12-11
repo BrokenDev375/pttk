@@ -1,8 +1,54 @@
 # Kim chỉ nam dự án ôn tập PTTKHTTT
 
-Cập nhật: 02/12/2026.
+Cập nhật: 10/12/2026.
 
 Tài liệu này ghi lại các quyết định người dùng đã chốt. Áp dụng cho thư mục `ôn tập` và các bài làm Markdown/Word, mô hình VP, các ảnh biểu đồ, thư mục `src` tại đây. Không tự áp dụng thay đổi sang `Bo_37_De`, các bản Word khác hoặc file ZIP.
+
+## Đề 33–37 — hoàn thành ShopMan ngày 10/12/2026
+
+- Giữ phạm vi Câu 1.a–b, 2.a–b, 3.b, 4.a, 5.a–b; mỗi đề có Markdown, native VPP, 9 diagram và 18 ảnh PNG/SVG. Không tạo Word/ZIP. Đề 32 đã hoàn thành ở lượt trước.
+- Nguồn tái sử dụng theo đúng nội dung: Đề 33 từ Đề 8; Đề 34 từ Đề 9; Đề 35 từ Đề 10 và đăng ký/triển khai Đề 32; Đề 36 từ Đề 24; Đề 37 dùng báo cáo Đề 31 và dựng lại tra cứu đơn. Không áp dụng ngược các lựa chọn của bài mới sang đề cũ.
+
+| Đề | Hai chức năng | Thực thể / Class / Package | Bảng / FK |
+|---|---|---|---|
+| 33 | Thêm mặt hàng; đặt hàng trực tuyến | 4 / 9 / 12 | 4 / 3 |
+| 34 | Tìm mặt hàng; duyệt đơn và xuất kho | 5 / 10 / 13 | 5 / 4 |
+| 35 | Đăng ký; thống kê mặt hàng theo doanh thu | 4 / 9 / 12 | 3 / 1 |
+| 36 | Tìm mặt hàng; thống kê khách hàng theo doanh thu | 5 / 11 / 14 | 4 / 3 |
+| 37 | Tra cứu hóa đơn đang đặt; thống kê NCC theo lượng nhập | 8 / 14 / 17 | 7 / 6 |
+
+- Đề 33: QuanLyMatHangView chứa phần thêm trực tiếp; MatHangDAO.them là INSERT mới, không capNhat. DatHangView/GioHangView giữ cùng nháp. MatHang chỉ ten/moTa; ChiTietDonHang chỉ soLuong; DonHang không tự thêm ngày/trạng thái/giá khi chưa cần. UNIQUE(donHangId,matHangId), thêm trùng cộng lượng. DonHangDAO.luu trả void, lỗi thì báo lỗi/rollback, commit mới gán id.
+- Đề 34: tác nhân duyệt đơn là Nhân viên bán hàng. MatHang chỉ ten/moTa/giaBan, không mang hãng/thông số từ đồ điện tử. DonHangDAO đọc đầu/chi tiết/khách; DuyetDonView phối hợp MatHangDAO và NhanVienGiaoHangDAO để lấy danh mục, không để DonHangDAO truy vấn chồng việc hai DAO đó. XuatKho cập nhật có điều kiện cả người giao và DA_XUAT; FK người giao được NULL trước xuất. In tổng theo giá lịch sử ở ChiTietDonHang, không giaBan hiện tại.
+- Đề 35: MatHangThongKe kế thừa MatHang, chỉ thêm doanhThu. GiaoDichBan là dữ liệu chiếu từng dòng hàng bán đã hoàn tất, giữ ngayGiaoDich:LocalDate, soLuong, donGia; không đầu hóa đơn vì đề chỉ mở các giao dịch của mặt hàng. SUM(soLuong*donGia), khoảng DATE gồm hai đầu, nhóm bằng id. Có BaoCaoView trước ThongKeMatHangView. KhachHang chỉ hoTen/soDienThoai phục vụ đăng ký, không liên kết thừa vào báo cáo.
+- Đề 36: KhachHangThongKe kế thừa KhachHang. Chọn doanh thu hóa đơn DA_THANH_TOAN theo ngayThanhToan, lọc >= đầu ngày bắt đầu và < đầu ngày sau kết thúc. Có danh sách lần mua rồi mở toàn bộ hóa đơn. ThongKeKhachHangDAO đọc khách/đầu/chi tiết; ChiTietHoaDonView dùng MatHangDAO để lấy thông tin danh mục. Không mang theLoai của nhà hàng sang ShopMan; tên/miêu tả/giá bán cho tìm chi tiết, đơn giá dòng cho doanh thu cũ.
+- Đề 37: DonHang là đơn/hóa đơn bán được theo dõi, không thêm HoaDonBan trùng vai trò. KhachHang lấy từ phiên. DonHangDAO.layDangDat(khachHangId) và getById(donHangId,khachHangId) đều kiểm tra chủ đơn. Danh sách chỉ CHUA_XUAT; chi tiết lấy trạng thái hiện tại kể cả vừa DA_XUAT. Giữ ChiTietDonHang để xem đầy đủ dòng. Không thêm ngày đặt/địa chỉ/nhân viên chưa dùng.
+- Báo cáo Đề 37: NhaCungCapThongKe kế thừa NhaCungCap, soLuongNhap:long = SUM(ChiTietNhap.soLuong), không đếm dòng/phiếu hoặc cộng tiền. NgayNhap dùng ngày giờ và khoảng nửa mở; danh sách lần nhập mỗi đầu một dòng, mở chi tiết phải đủ hàng. Không mang trạng thái thanh toán nhập từ Đề 32 sang vì module báo cáo này không dùng. Giữ BaoCaoView/ThongKeNhaCungCapView/ChiTietHoaDonNhapView.
+- Hai DAO của Đề 37 đọc hai aggregate bán/nhập có cùng MatHang để nhận diện dòng; không có MatHangDAO riêng bị chồng trách nhiệm. Quy tắc không phải cấm hai DAO cùng dùng một Class trong mọi trường hợp, mà phân công rõ trách nhiệm truy vấn/lưu theo module và DAO danh mục đã có.
+- Khi chuyển nghiệp vụ nguồn, rà cả tên package con (datLichHen → traCuuHoaDon), không chỉ Class. Khi vẽ lại view cho quan hệ VP đã có, không setFrom/setTo nếu endpoint ID đã đúng, đặc biệt Generalization. So khớp kiểu thời gian trong Markdown với ERD native (TIMESTAMP cho ngày giờ).
+- Đã kiểm tra đủ hai hình thiết kế mỗi bài, association/bội số, kế thừa, tối giản thuộc tính, package cha, FK/nullable/check, PNG/SVG, ảnh tái sử dụng và truy vấn có dữ liệu biên; không thay các bài cũ.
+
+## Thời gian thi — xác nhận ngày 10/12/2026
+
+- Người dùng xác nhận thời gian thi là **60 phút**. Khi tư vấn thứ tự và phân bổ thời gian, dùng mốc này; không mặc định 90 phút từ một bản tóm tắt đề.
+- Phạm vi bài ôn tập vẫn là các phần đã chốt, trừ khi người dùng yêu cầu mở rộng. Không tự thêm giao tiếp hoặc Java vào bài mới chỉ vì tư vấn có nhắc cách dành thời gian cho các ý đó.
+
+## Phân tích và thiết kế lớp liên kết — làm rõ khi chấm Đề 22 ngày 09/12/2026
+
+- Người dùng làm rõ: ở mức phân tích biểu diễn quan hệ nhiều–nhiều kèm Association Class; khi sang thiết kế, có thể hiện thực lớp liên kết thành Class độc lập và thay bằng hai association 1–n. Không kết luận hình thiết kế sai chỉ vì đã chuyển cách biểu diễn này.
+- Với ComboMon, thiết kế chỉ có combo:Combo và monAn:MonAn vẫn được chấp nhận trong cách hiện thực trên, không bắt buộc thêm soLuong/donGia hoặc thuộc tính nghiệp vụ khác để có cớ tách lớp. Quy tắc trước đó về liên kết thuần không được dùng để cấm phép chuyển mức phân tích → thiết kế này.
+- Bảo toàn ý nghĩa/bội số: mỗi ComboMon tham chiếu đúng một Combo và một MonAn; một Combo hợp lệ có 1..* ComboMon; một MonAn có 0..* ComboMon. Trong ERD, cặp FK cần xác định duy nhất một liên kết. Không đồng thời vẽ thêm đường nhiều–nhiều dư thừa bên cạnh hai quan hệ đã thay thế trong cùng cách hiện thực.
+- Khi chấm bản de 22.docx của người dùng, rút lại lỗi số 3 cho rằng việc tách ComboMon với hai quan hệ trong hình thiết kế tự nó sai. Vẫn cần bổ sung bội số đang thiếu. Các hình Association Class trong bản Markdown/VPP do trợ lý làm là phương án hiện có, không tự sửa lại mô hình chỉ vì điều chỉnh nhận xét chấm.
+- Phần này được ưu tiên nếu các ghi chú trước đó yêu cầu giữ nét đứt Association Class ở mọi mức hoặc chỉ cho phép hai quan hệ 1–n khi lớp có thuộc tính nghiệp vụ riêng.
+
+## Gộp View quản lý với phần thêm/sửa — quyết định ngày 09/12/2026
+
+- Theo yêu cầu người dùng, các cặp Quản lý → Thêm/Sửa cùng đối tượng được gộp vào một View quản lý. View chung chứa trực tiếp biểu mẫu, trạng thái chọn/nhập, nút thao tác và tham chiếu DAO; các phương thức chonThem/chonSua kích hoạt hoặc khởi tạo phần nhập tại chỗ, không mở một View khác.
+- Không thêm sửa/xóa chỉ vì lớp mang tên QuanLy. Mỗi đề vẫn chỉ có các thao tác thuộc chức năng được giao. Không gộp hai chức năng độc lập của đề thành một use case hoặc một hình thiết kế.
+- Đã rà các bản ôn tập hiện có và sửa sáu đề: 8, 13, 15, 18, 19, 22. Các View chung lần lượt là QuanLyMatHangView, QuanLyPhimView, QuanLyLichView, QuanLyMonAnView (Đề 18/19), QuanLyComboView. Các bản khác không có cặp Quản lý → Thêm/Sửa cần gộp.
+- Giữ màn hình báo cáo/thống kê, xem chi tiết, giỏ hàng và nhánh thêm đối tượng khác có trách nhiệm riêng. Ví dụ ThemPhimView ở Đề 15 vẫn dùng để bổ sung phim khi đang lập lịch, không phải View thêm lịch đã gộp.
+- Đồng bộ hình thiết kế chức năng và hình gói, native VPP và Markdown/kịch bản. Giữ 9 diagram mỗi bài; dựng lại nguyên diagram gói để tránh luồng xác nhận xóa gói lồng ở chế độ headless nên ID của diagram gói thay đổi. Class biểu mẫu giữ ID cũ và đổi tên thành View chung, chuyển nút/thao tác có ích từ lớp menu, bỏ lớp menu trung gian và tham chiếu mở View con. Mỗi bài giảm một Class/một Package.
+- Số lượng hiện hành sau gộp: Đề 8: 9 Class/12 Package; Đề 13: 13 Class/16 Package; Đề 15: 10 Class/13 Package; Đề 18: 7 Class/10 Package; Đề 19: 10 Class/13 Package; Đề 22: 7 Class/10 Package. Các số lượng/chuỗi hai View ghi trong lịch sử chỉnh sửa trước mốc này được thay thế bởi quyết định gộp trên.
+- Phần thực thể, ERD, SQL, use case, triển khai và các hình thiết kế chức năng không bị ảnh hưởng giữ nguyên. Riêng Association Class ComboMon ở Đề 22 và PhieuDichVu/PhieuPhuTung ở Đề 27 tiếp tục theo quy tắc đã chốt, không đổi về hai quan hệ 1–n.
 
 ## Quyết định mới nhất — bản Markdown và Đề 2
 
@@ -130,12 +176,13 @@ Các quyết định mới dưới đây được ưu tiên khi nội dung cũ c
 - Dùng nguyên mô hình/ảnh triển khai từ Đề 7, giữ định danh diagram/model và hash PNG/SVG; giữ ba Class MatHang, MatHangDAO, KhachHang làm nền rồi điều chỉnh thành viên lớp theo đề mới. Tạo/xuất tám hình còn lại.
 - Có bốn thực thể: MatHang (ten, moTa), KhachHang (hoTen), DonHang, ChiTietDonHang (soLuong). Ten/moTa là phương án tối thiểu cho nội dung sửa vì đề không liệt kê trường; KhachHang lấy từ phiên và hiện họ tên chủ giỏ.
 - DonHang gom các dòng của một lần submit và liên kết khách hàng; Câu 2 không thêm thuộc tính nghiệp vụ độc lập. Thiết kế có id, khachHang và danh sách chiTiet; ERD có id và khachHangId. Không tự thêm ngày, trạng thái, tổng tiền chỉ để lấp ngăn thuộc tính.
-- Đủ điều hướng QuanLyMatHangView → SuaMatHangView và DatHangView → GioHangView. Mỗi View có thuộc tính/phương thức phù hợp; association có hướng giữa các màn hình. View điều hướng không đưa vào danh sách thực thể/ERD.
+- QuanLyMatHangView gộp phần sửa tại chỗ; vẫn giữ điều hướng DatHangView → GioHangView. Mỗi View có thuộc tính/phương thức phù hợp; association có hướng giữa các màn hình. View điều hướng không đưa vào danh sách thực thể/ERD.
 - Sửa: tìm theo tên, chọn/đọc lại theo id, nhập tên/mô tả, capNhat theo id. Đặt: tìm/chọn mặt hàng, nhập số lượng, lặp, vào giỏ, submit, báo thành công sau lưu.
 - Giỏ là DonHang tạm theo phiên, dùng GioHangView để hiển thị; không có lớp/bảng giỏ riêng. Bài chọn gộp số lượng khi thêm trùng MatHang.id, khớp unique ghép (donHangId, matHangId).
 - Câu 2 có ba association có bội số; thiết kế giữ aggregation DonHang—KhachHang, ChiTietDonHang—MatHang, composition DonHang—ChiTietDonHang.
 - ERD có bốn bảng, ba FK. MatHang.ten không unique; mô tả có thể chuỗi rỗng; số lượng dương. DonHangDAO lưu đầu đơn/các dòng trong cùng giao dịch và gán id sinh; một đơn tạm đã có id không submit lại như đơn mới.
 - Trước bàn giao, xem ảnh xuất thực tế: nhãn bội số phải đọc đầy đủ, không đè lên hình thoi hoặc chữ lớp. Nếu cần, đổi đường nối trong VP và xuất lại hình liên quan rồi đối chiếu mô hình.
+- Cập nhật gộp View ngày 09/12/2026: QuanLyMatHangView giữ các trường/phương thức của phần thêm/sửa, không tham chiếu View con đã gộp. Hiện có 9 Class/12 Package và 9 diagram.
 
 ## Làm rõ tái sử dụng — phạm vi thuộc tính của từng module
 
@@ -201,7 +248,7 @@ Các quyết định mới dưới đây được ưu tiên khi nội dung cũ c
 ## Đề 13 — CineMan, ngày 02/12/2026
 
 - Người dùng yêu cầu riêng Đề 13 sau khi hoàn thành nhóm QLST. Bản hiện hành: [đề 13.md](<đề 13.md>), [đề 13.vpp](<đề 13.vpp>), ảnh trong `de_13_images`. Phạm vi Câu 1.a–b, 2.a–b, 3.b, 4.a, 5.a–b; đối chiếu PDF trang 14.
-- Hai chức năng: nhân viên quản lý thêm thông tin phim; khách hàng mua vé trực tuyến. Hai use case/hình thiết kế riêng. Giữ menu QuanLyPhimView → ThemPhimView trước biểu mẫu thêm.
+- Hai chức năng: nhân viên quản lý thêm thông tin phim; khách hàng mua vé trực tuyến. Hai use case/hình thiết kế riêng. QuanLyPhimView chứa trực tiếp phần thêm phim trên cùng giao diện.
 - 7 thực thể: Phim (ten, moTa, thoiLuong), SuatChieu (thoiGianBatDau, giaVe), PhongChieu (ten), Ghe (soGhe), KhachHang (maThe), HoaDon (trangThaiThanhToan, /tongTien), Ve (donGia). Các trường phim/nội dung vé/giá là phương án cụ thể hóa, đề không liệt kê chi tiết.
 - KhachHang chỉ phục vụ mã thẻ thân thiết tùy chọn, gộp thẻ trong khách hàng; không mang họ tên/số điện thoại đăng ký của đề siêu thị sang. HoaDon—KhachHang có 0..1 ở phía khách hàng. Không có thẻ vẫn mua được, không suy ra giảm giá/điểm vì đề không nêu.
 - SuatChieu gắn phim/phòng, Ghe thuộc phòng, Ve gắn suất/ghế. Một vé cho một ghế trong một suất; hóa đơn có 1..* vé. Giờ xem cần cả ngày/giờ (LocalDateTime, TIMESTAMP trong mô hình VP), không DATE thuần.
@@ -210,10 +257,11 @@ Các quyết định mới dưới đây được ưu tiên khi nội dung cũ c
 - Chốt đơn giá từ suất ở bước giữ chỗ, lưu Ve.donGia; /tongTien = tổng đơn giá vé, không lưu tổng lặp. Trạng thái CHO_THANH_TOAN/DA_THANH_TOAN được dùng trực tiếp khi giữ ghế, xác nhận và in.
 - 7 bảng, 7 FK; HoaDon.khachHangId nullable. Unique (suatChieuId,gheId) chống giữ/bán trùng, unique (phongChieuId,soGhe) nhận diện chỗ; cùng ghế được dùng ở suất khác. Kiểm tra ghế thuộc đúng phòng của suất trong nghiệp vụ, FK riêng không đủ.
 - Giữ chỗ lưu đầu hóa đơn/vé cùng giao dịch, xung đột rollback toàn bộ. Thất bại/hủy đã xác định: xóa hóa đơn chờ và vé cùng giao dịch để trả ghế. Thanh toán chưa rõ: giữ cùng hóa đơn để đối chiếu; không tự trả ghế hoặc thu tiền lại. In lỗi: in lại hóa đơn đã trả tiền, không tạo mua mới.
-- Đã sửa theo yêu cầu mới: 9 hình, 14 Class, 17 Package gồm View/Dao/Model; không còn lớp/gói Service. Cập nhật hình lớp thiết kế mua vé, hình gói, nhãn triển khai và bài Markdown trong đúng file hiện hành. DAO ghi nhận kết quả thanh toán thành công, không coi cập nhật CSDL là thao tác thu tiền. Không thêm tầng/lớp dịch vụ chỉ để bài trông đầy đủ hơn.
+- Đã sửa theo yêu cầu mới: 9 hình, 13 Class, 16 Package gồm View/Dao/Model; không còn lớp/gói Service. Cập nhật hình lớp thiết kế mua vé, hình gói, nhãn triển khai và bài Markdown trong đúng file hiện hành. DAO ghi nhận kết quả thanh toán thành công, không coi cập nhật CSDL là thao tác thu tiền. Không thêm tầng/lớp dịch vụ chỉ để bài trông đầy đủ hơn.
 - Tái sử dụng diagram/model triển khai của Đề 12, đổi QLST thành CineMan và xuất lại. 8 diagram nghiệp vụ tạo theo đề mới; cả 9 PNG/SVG xuất bằng VP. Không dùng nguyên ảnh QLST cho CineMan.
 - API VP của mẫu không nhận chuỗi kiểu datetime; dùng kiểu timestamp được hỗ trợ và kiểm tra cả mô hình/ảnh. Phải kiểm tra log COMPLETE và đủ đầu ra, không chỉ mã thoát tiến trình.
 - Đã đối chiếu lớp/thuộc tính, bội số/nullable, quan hệ DAO, gói, ảnh/Markdown và SQL: ghế theo đúng phòng/suất, chỗ chờ/đã bán, không thẻ, in chỉ sau trả tiền, tổng theo giá vé đã chốt; thử unique và rollback giữ chỗ.
+- Cập nhật gộp View ngày 09/12/2026: QuanLyPhimView giữ các trường/phương thức của phần thêm/sửa, không tham chiếu View con đã gộp. Hiện có 13 Class/16 Package và 9 diagram.
 
 ## Đề 14 — CineMan, ngày 02/12/2026
 
@@ -236,12 +284,13 @@ Các quyết định mới dưới đây được ưu tiên khi nội dung cũ c
 - Khung giờ/ngày ghép thành hai LocalDateTime/TIMESTAMP; không tạo KhungGio riêng. Phim.thoiLuong tính theo phút, phải vừa khung giờ; kiểm tra bắt đầu < kết thúc.
 - Câu 2 chỉ hai association SuatChieu 0..*—1 Phim/PhongChieu; thiết kế đổi sang aggregation theo tham chiếu, không có composition. Class thông thường, có thuộc tính/phương thức phù hợp, không entity/interface.
 - TimPhimView → ChiTietPhimView, dùng PhimDAO.timTheoTen/getById. Tìm chứa từ khóa, chọn theo id, không tự lọc đang chiếu ở chức năng tìm.
-- QuanLyLichView → ThemLichView → ThemPhimView ở nhánh thêm; PhimDAO.layDangChieu/them. Phim mới ở nhánh này dangChieu=true, lưu và trả id trước khi tạo lịch; hủy/lỗi lên lịch không tự xóa phim đã lưu.
+- QuanLyLichView chứa phần nhập lịch, mở ThemPhimView khi cần bổ sung phim; PhimDAO.layDangChieu/them. Phim mới ở nhánh này dangChieu=true, lưu và trả id trước khi tạo lịch; hủy/lỗi lên lịch không tự xóa phim đã lưu.
 - PhongChieuDAO.timPhongRanh đọc PhongChieu/SuatChieu; SuatChieuDAO.them đọc/kiểm tra phim/phòng/lịch và lưu suất. Mỗi DAO nối các lớp đọc/ghi tương ứng; không tạo Service.
 - Rảnh theo [bắt đầu,kết thúc): xung đột nếu suất cũ bắt đầu < kết thúc mới và kết thúc cũ > bắt đầu mới. Hai suất sát nhau được phép, phòng khác được trùng giờ. Không tự thêm thời gian dọn phòng.
 - Khi lưu dùng một giao dịch/kết nối InnoDB: khóa dòng phòng, đọc/khóa phim, kiểm tra lại bằng đọc hiện hành có khóa rồi INSERT/commit. Mọi luồng ghi lịch phải khóa cùng dòng phòng; chỉ kiểm tra trước hoặc unique phòng/giờ bắt đầu không đủ chống chồng giờ.
-- 11 Class, 14 Package (View/Dao/Model), 9 diagram, 3 bảng/2 FK. NOT NULL, thời lượng dương, kết thúc > bắt đầu; dangChieu lưu INT có CHECK IN (0,1), Java boolean. Không unique tên hoặc unique khoảng để thay cho kiểm tra xung đột.
+- 10 Class, 13 Package (View/Dao/Model), 9 diagram, 3 bảng/2 FK. NOT NULL, thời lượng dương, kết thúc > bắt đầu; dangChieu lưu INT có CHECK IN (0,1), Java boolean. Không unique tên hoặc unique khoảng để thay cho kiểm tra xung đột.
 - Tái sử dụng 6 Class nền và diagram triển khai từ Đề 13 đã bỏ Service; dùng nguyên ảnh triển khai tương đương Đề 14. 8 hình nghiệp vụ mới xuất VP. Đã kiểm tra scope, DAO, quan hệ, bảng/ảnh, dùng lại định danh/hash và truy vấn với trùng tên, ký tự đặc biệt, lịch sát nhau/chồng nhau, ngày khác/phòng khác và trạng thái phim.
+- Cập nhật gộp View ngày 09/12/2026: QuanLyLichView giữ các trường/phương thức của phần thêm/sửa, không tham chiếu View con đã gộp. Hiện có 10 Class/13 Package và 9 diagram.
 
 ## Quy tắc DAO sau trao đổi Đề 14
 
@@ -279,6 +328,214 @@ Các quyết định mới dưới đây được ưu tiên khi nội dung cũ c
 - Có BaoCaoView → ThongKeKhachHangView → ThongKeKhachHangDAO; DAO đọc KhachHang/GiaoDichBan và ánh xạ KhachHangThongKe. Không KhachHangDAO riêng khi không có tra cứu hồ sơ độc lập.
 - Câu 2 một association + một generalization; thiết kế aggregation GiaoDichBan—KhachHang, giữ kế thừa; không composition. 10 Class/13 Package, 3 bảng/1 FK, mọi cột NOT NULL, tongTien không âm/thoiLuong dương, không unique tên/khách hàng-ngày; không bảng thống kê.
 - Hai bài đã kiểm tra scope, thuộc tính/phương thức, quan hệ/DAO, bội số, kế thừa, bảng/ảnh, tái sử dụng IDs/hash; chạy truy vấn với ngày biên, vé chờ/đã trả, hóa đơn nhiều vé/nhiều suất, tiền 0, trùng tên và các lần mua cùng ngày.
+
+## Đề 18 — bắt đầu RestMan, ngày 03/12/2026
+
+- Sau khi hoàn thành CineMan 13–17, người dùng yêu cầu làm đề tiếp theo. Bản hiện hành: [đề 18.md](<đề 18.md>), [đề 18.vpp](<đề 18.vpp>), ảnh de_18_images; đối chiếu PDF trang 19. Không tự làm cả nhóm nhà hàng trong yêu cầu tiếp một đề này.
+- Phạm vi giữ Câu 1.a–b, 2.a–b, 3.b, 4.a, 5.a–b. Hai chức năng: nhân viên quản lý thêm món ăn, khách hàng đặt bàn trực tuyến. Hai use case và hai hình thiết kế riêng; QuanLyMonAnView chứa trực tiếp phần thêm món.
+- Ba thực thể: MonAn (ten, moTa, donGia), Ban (soBan), PhieuDatBan (thoiGianDat, hoTen, soDienThoai, trangThai). Các trường món/thông tin cá nhân là phương án cụ thể hóa, không phải đề liệt kê sẵn. Không thêm số chỗ/số người/vị trí, nguyên liệu/combo/gọi món/hóa đơn/đặt cọc/thanh toán.
+- Thông tin người đặt lưu trên từng PhieuDatBan; không có bước tra/tạo hồ sơ thành viên nên không thêm KhachHang/KhachHangDAO. Ban và MonAn độc lập trong hai chức năng, không nối giả với nhau.
+- Giả thiết bài làm: ngày giờ đặt là mốc của khung giờ có sẵn, không chồng nhau, được chuẩn hóa/kiểm tra khi tìm và lưu. Đề không nêu thời lượng nên không tự thêm số giờ, giờ kết thúc hoặc lớp KhungGio. Unique bàn/ngày giờ chỉ đúng với giả thiết này; nếu nghiệp vụ đổi sang khoảng tùy ý phải bổ sung mô hình/kiểm tra chồng khoảng, không dùng unique này để tuyên bố giải quyết mọi kiểu đặt bàn.
+- Phiếu mới CHO_XAC_NHAN: báo thành công là ghi nhận yêu cầu, không tự thay nghiệp vụ nhân viên duyệt phiếu của module khác. Cả CHO_XAC_NHAN/DA_XAC_NHAN đều giữ bàn. Đổi ngày giờ thì bỏ lựa chọn/danh sách bàn cũ. Một phiếu chọn một bàn.
+- PhieuDatBanDAO gồm timBanTrong(thoiGian):List<Ban> và datBan(phieu):boolean, đọc/ghi Ban/PhieuDatBan, nối cả hai trên hình. Không tách BanDAO khi tìm trống chỉ là bước con của cùng chức năng; MonAnDAO chỉ them, không thêm CRUD ngoài đề. Không Service.
+- Câu 2 một association PhieuDatBan 0..*—1 Ban; thiết kế aggregation theo tham chiếu, không composition/kế thừa. Class thường, có thuộc tính/phương thức, không entity/interface.
+- 7 Class/10 Package, 9 diagram, 3 bảng/1 FK. Mọi cột NOT NULL; số bàn unique, đơn giá không âm; trạng thái giới hạn hai giá trị; unique (banId,thoiGianDat) chống hai phiếu cùng khung, kể cả dữ liệu tìm bàn đã cũ. Không unique điện thoại/tên người đặt/tên món.
+- Dùng Đề 13 đã sửa làm nền: giữ 3 diagram và 5 Class thích hợp, đổi tên/thành viên. Tái sử dụng triển khai nhưng đổi CineMan → RestMan ở artifact/CSDL/System; cả 9 hình PNG/SVG xuất lại bằng VP.
+- Đã kiểm tra scope, DAO, bội số/aggregation, bảng/ảnh và nhãn hệ thống; chạy SQL tìm/lưu bàn với phiếu chờ/đã duyệt, cùng bàn khác khung/ngày, bàn khác cùng khung, dữ liệu tìm cũ/xung đột unique, FK/giá/trạng thái và thông tin người đặt lặp hợp lệ.
+- Cập nhật gộp View ngày 09/12/2026: QuanLyMonAnView giữ các trường/phương thức của phần thêm/sửa, không tham chiếu View con đã gộp. Hiện có 7 Class/10 Package và 9 diagram.
+
+## Đề 19 — sửa món ăn và đặt món trực tuyến, ngày 03/12/2026
+
+- Bản hiện hành: [đề 19.md](<đề 19.md>), [đề 19.vpp](<đề 19.vpp>), ảnh `de_19_images`; đối chiếu PDF trang 20. Phạm vi Câu 1.a–b, 2.a–b, 3.b, 4.a, 5.a–b. Chỉ làm một đề tiếp theo.
+- Dùng Đề 18 làm nền, giữ 3 diagram IDs (hai use case, triển khai) và 8 Class IDs sau khi đổi tên/thành viên; thêm 3 Class. Hai use case sửa/đặt món và sáu hình khác xuất lại bằng VP. Chỉ triển khai giữ nguyên mô hình/PNG/SVG vì cùng RestMan.
+- Năm thực thể: MonAn (ten,moTa,donGia,theLoai), Ban (soBan), PhieuDatBan (thoiGianDat,hoTen,soDienThoai), PhieuDatMon (trangThai), ChiTietDatMon (soLuong). Id/tham chiếu/danh sách ở thiết kế. Thể loại dạng String trực tiếp dùng để tìm; không thêm lớp quản lý thể loại.
+- Tìm phiếu đặt bàn có sẵn theo họ tên/điện thoại, hiển thị số bàn/ngày giờ/liên hệ, chọn theo PhieuDatBan.id; không chọn chỉ theo tên hoặc Ban.id. Không làm tìm bàn trống/tạo phiếu đặt bàn, không mang trạng thái/unique khung giờ của Đề 18 vào phạm vi này; không tự bắt buộc phiếu đã duyệt hoặc đặt thời hạn đặt món.
+- Một PhieuDatMon gom ít nhất một ChiTietDatMon trong một lần xác nhận. Gộp số lượng khi chọn trùng MonAn.id trong nháp; unique (phieuDatMonId,monAnId). Một PhieuDatBan có thể có nhiều yêu cầu món, không unique phieuDatBanId trên PhieuDatMon. Phiếu mới CHO_XAC_NHAN, nhân viên duyệt ở module khác.
+- Không giá chốt/tổng tiền/ngày thanh toán trong phiếu món/chi tiết, không KhachHang/KhachHangDAO, nguyên liệu/combo/hóa đơn/Service. Đơn giá món phục vụ sửa/hiển thị thông tin món, chưa thực hiện thu tiền.
+- QuanLyMonAnView gộp phần tìm/chọn/sửa món tại chỗ; DatMonView giữ phiếu bàn chọn, món chọn, số lượng và phiếu nháp. Đổi phiếu bàn phải xác nhận bỏ nháp cũ; sau commit khóa/reset lần gửi hiện tại. Tìm tên sửa chỉ theo tên; tìm món đặt theo tên hoặc thể loại. Cập nhật đúng id đã chọn, dữ liệu không đổi của id còn tồn tại vẫn hợp lệ.
+- Ba DAO: MonAnDAO (timTheoTen,timTheoTenHoacTheLoai,getById,capNhat); PhieuDatBanDAO (timTheoNguoiDat, đọc cả PhieuDatBan/Ban); PhieuDatMonDAO (luu, chỉ ghi đầu phiếu và chi tiết trong một giao dịch, nối tới PhieuDatMon/ChiTietDatMon; nhận các id tham chiếu đã chọn, FK kiểm tra tồn tại). Không tách BanDAO/ChiTietDatMonDAO khi chưa có thao tác độc lập.
+- Câu 2 bốn association: PhieuDatBan 0..*—1 Ban; PhieuDatMon 0..*—1 PhieuDatBan; PhieuDatMon 1—1..* ChiTietDatMon; ChiTietDatMon 0..*—1 MonAn. Thiết kế ba aggregation theo tham chiếu và composition đầu phiếu—chi tiết; Class thường có thuộc tính/phương thức.
+- 10 Class/13 Package, 9 diagram, 5 bảng/4 FK. Mọi cột NOT NULL; số bàn unique, giá không âm/số lượng dương, trạng thái phiếu món CHO_XAC_NHAN/DA_XAC_NHAN. Không unique tên/điện thoại. Danh sách không rỗng phải kiểm tra trước lưu; lỗi một dòng rollback cả phiếu, commit xong mới báo thành công/gán id.
+- Khi tạo FK đầu phiếu–chi tiết bằng API VP, đặt bội số 1..* ngay ở quan hệ được tạo và kiểm tra giá trị đã lưu trong VPP/ảnh; không dùng phép so sánh đối tượng Java == để tìm lại các model element từ API. Tiện ích Python tránh tên trùng thư viện chuẩn như inspect.py, để không làm hỏng bước kiểm tra ảnh.
+- Cập nhật gộp View ngày 09/12/2026: QuanLyMonAnView giữ các trường/phương thức của phần thêm/sửa, không tham chiếu View con đã gộp. Hiện có 10 Class/13 Package và 9 diagram.
+
+## Phân công DAO — điều chỉnh theo người dùng ngày 03/12/2026
+
+- DAO tập trung vào trách nhiệm dữ liệu đã giao; không lặp tìm/đọc/cập nhật món trong PhieuDatMonDAO khi đã có MonAnDAO.
+- Đề 19 bỏ hai association PhieuDatMonDAO → MonAn và PhieuDatMonDAO → PhieuDatBan. DAO phiếu chỉ lưu PhieuDatMon/ChiTietDatMon, lấy id từ đối tượng đã chọn; FK kiểm tra tham chiếu trong giao dịch. Không đổi quan hệ giữa các thực thể/ERD.
+- Không suy diễn mọi FK hoặc tham chiếu trong Model thành một đường nối trực tiếp từ DAO. Chỉ vẽ liên hệ trực tiếp thể hiện trách nhiệm thực sự, tránh vẽ dư và chồng chéo truy vấn.
+- Không áp đặt cứng một DAO chỉ được dùng một Class: DAO đầu phiếu có thể quản lý cả chi tiết; DAO tra phiếu có thể đọc số bàn nếu chưa có DAO bàn độc lập. Khi một chức năng cần dữ liệu đã có DAO chuyên trách, View dùng DAO đó; DAO lưu phiếu không tự làm lại chức năng tra cứu.
+- Áp dụng ngay cho Đề 20: MonAnDAO tìm/đọc món; HoaDonDAO đọc hóa đơn/chi tiết và ghi nhận đã nhận tiền, không truy vấn lại thông tin MonAn. ThanhToanView dùng MonAnDAO để lấy tên món của các id trên chi tiết.
+
+## Đề 20 — tìm món ăn và nhận thanh toán tại bàn, ngày 03/12/2026
+
+- Bản hiện hành: [đề 20.md](<đề 20.md>), [đề 20.vpp](<đề 20.vpp>), ảnh `de_20_images`; đối chiếu bản trích gốc/PDF trang 21. Phạm vi Câu 1.a–b, 2.a–b, 3.b, 4.a, 5.a–b.
+- Dùng Đề 19 đã sửa DAO làm nền, giữ 3 diagram IDs và 10 Class IDs phù hợp rồi đổi tên/thành viên; chỉ triển khai giữ nguyên ảnh/mô hình. Tám hình nội dung đổi xuất lại bằng VP. Không mang sửa món/tìm theo thể loại/đặt món sang luồng Đề 20.
+- Năm thực thể: MonAn (ten,moTa,donGia,theLoai) cho tìm/xem chi tiết; Ban (soBan); PhieuDatBan (thoiGianDat,hoTen); HoaDon (trangThaiThanhToan,/tongTien); ChiTietHoaDon (soLuong,donGia,/thanhTien). Bỏ điện thoại của Đề 19 vì tìm bàn chỉ theo tên; không ngày thanh toán/thành viên/nhân viên/nguyên liệu/combo/Service.
+- Hóa đơn và món đã gọi có sẵn, danh sách đã chốt trước xác nhận. Bài chọn tối đa một hóa đơn cho một phiếu đặt bàn/lần phục vụ: HoaDon 0..1—1 PhieuDatBan, unique phieuDatBanId. Không tạo hóa đơn mới khi chọn bàn hoặc in lại. Tên trùng/nhiều lần đặt phân biệt bằng PhieuDatBan.id, số bàn, ngày giờ.
+- ChiTietHoaDon.donGia là giá đã lưu của dòng gọi món; không tính theo MonAn.donGia hiện tại. ThanhTien=soLuong*donGia, tongTien=sum toàn bộ dòng, đều suy dẫn không cột lưu lặp. Không unique (hoaDonId,monAnId), không GROUP BY món làm mất dòng/đơn giá khác nhau.
+- DAO phân công theo điều chỉnh mới: MonAnDAO timTheoTen/getById; PhieuDatBanDAO timTheoTen đọc phiếu kèm Ban; HoaDonDAO getTheoPhieuDatBan đọc đầu hóa đơn/chi tiết và xacNhanDaNhanTien cập nhật hóa đơn. HoaDonDAO chỉ nối HoaDon/ChiTietHoaDon, không truy vấn MonAn hoặc PhieuDatBan. ThanhToanView dùng MonAnDAO lấy tên từ monAnId trên chi tiết.
+- Hai View TimMonAnView/ThanhToanView có thuộc tính và phương thức phù hợp. Đổi phiếu bàn xóa hóa đơn/cờ xác nhận/in cũ. Xác nhận nội dung → in giao khách → nhận tiền thực tế → ghi DA_THANH_TOAN; không đánh dấu đã trả khi mới xác nhận/in. In lỗi cho in lại đúng hóa đơn; lỗi ghi sau nhận tiền không yêu cầu trả lần nữa.
+- XacNhanDaNhanTien UPDATE theo id và CHUA_THANH_TOAN, một dòng/commit mới thành công; gọi lặp đọc lại trạng thái, không ghi nhận một lần thu mới. Không tách ChiTietHoaDonDAO/BanDAO nếu chưa có thao tác độc lập.
+- Câu 2 bốn association có bội số; thiết kế aggregation PhieuDatBan—Ban, HoaDon—PhieuDatBan, ChiTietHoaDon—MonAn; composition HoaDon—ChiTietHoaDon 1—1..*. Class thường, không tag entity/interface. 10 Class/13 Package, 9 diagram, 5 bảng/4 FK; mọi cột NOT NULL, số lượng dương/giá không âm/trạng thái hợp lệ.
+- Khi tái sử dụng tác nhân, nếu tên đích đang được một Actor khác dùng thì đổi qua tên tạm duy nhất rồi đặt tên cuối trong lượt riêng; kiểm tra tên tác nhân trong cả mô hình VPP và ảnh xuất. Đề 20 tìm món là Khách hàng, nhận thanh toán là Nhân viên bán hàng.
+
+## Hoàn thành nhóm RestMan — Đề 21–25, ngày 03/12/2026
+
+- Người dùng yêu cầu làm hết các đề cùng chủ đề sau Đề 20. Đã đối chiếu bộ 37 đề: RestMan là Đề 18–25; lần này hoàn thành 21–25, Đề 26 chuyển sang GaraMan. Yêu cầu mới này mở rộng phạm vi một đề của các lần trước.
+- Mỗi bài giữ Câu 1.a–b, 2.a–b, 3.b, 4.a, 5.a–b: hai use case riêng, hai hình lớp thiết kế theo chức năng, hình thực thể, thiết kế thực thể, ERD, gói, triển khai. Tổng 9 diagram, 18 PNG/SVG native VP, một Markdown và một VPP chỉnh sửa được; không Word/ZIP.
+- Dùng Đề 20 đã sửa DAO làm nền; giữ 4 diagram IDs phù hợp, đổi nội dung use case thứ hai. Dùng nguyên ảnh tìm món/thiết kế tìm/triển khai khi tương đương; riêng Đề 22 xuất lại thiết kế tìm vì MonAnDAO thêm tìm theo tên hoặc thể loại. Mỗi bài xét lại thuộc tính/phương thức/ràng buộc, không sửa các bài 18–20.
+- MonAn phục vụ tìm/xem chi tiết có ten, moTa, donGia, theLoai; đây là phương án cụ thể hóa thông tin chi tiết, không phải danh sách trường được đề liệt kê. Id/tham chiếu chỉ ở thiết kế/ERD; Câu 2 dùng association và kế thừa khi có. Thiết kế dùng aggregation/composition theo quy ước; View/DAO/Model đều Class thường có thuộc tính/phương thức phù hợp, không Service.
+
+### Đề 21 — nhập nguyên liệu
+
+- Bản hiện hành: [đề 21.md](<đề 21.md>), [đề 21.vpp](<đề 21.vpp>), `de_21_images`.
+- Năm thực thể: MonAn độc lập với NhaCungCap (ten), NguyenLieu (ten), HoaDonNhap (trangThaiThanhToan,/tongTien), ChiTietNhap (soLuong,donGia,/thanhTien). Không ngày nhập/tồn kho/công thức/nhân viên/khách hàng trong module này.
+- Đề ghi nhập số lượng nhưng kết thúc bằng in hóa đơn/thanh toán; bài chọn thêm đơn giá theo từng dòng do nhà cung cấp báo để xác định tiền, ghi rõ là phần cụ thể hóa. Lượng lẻ DECIMAL(12,3), giá DECIMAL(12,2); không đặt giá chung trên NguyenLieu.
+- Đủ hai nhánh tìm/thêm nhà cung cấp và nguyên liệu: NhaCungCapDAO, NguyenLieuDAO chuyên trách; HoaDonNhapDAO chỉ lưu đầu/chi tiết và xác nhận trả tiền, nhận id đã chọn, FK kiểm tra tồn tại. Không nối DAO hóa đơn tới các danh mục chỉ vì có FK.
+- Lưu đầu/ít nhất một dòng nguyên tử, CHUA_THANH_TOAN; in lại cùng id; thực trả tiền rồi mới ghi DA_THANH_TOAN, cập nhật có điều kiện. Cho nhiều dòng cùng nguyên liệu/giá khác nhau, không unique cặp hóa đơn–nguyên liệu. 13 Class/16 Package, 5 bảng/3 FK.
+
+### Đề 22 — lên menu combo
+
+- Bản hiện hành: [đề 22.md](<đề 22.md>), [đề 22.vpp](<đề 22.vpp>), `de_22_images`.
+- Hai thực thể chính MonAn, Combo và lớp liên kết ComboMon (Association Class) theo cập nhật 09/12/2026. Đề chỉ chọn các món tạo combo nên không tự thêm tên/giá combo hoặc số lượng mỗi món; Combo không có thuộc tính nghiệp vụ riêng ở Câu 2, thiết kế có id/danhSachMon/phương thức cần dùng.
+- QuanLyComboView gộp phần thêm combo/chọn món tại chỗ; MonAnDAO tìm theo tên hoặc thể loại; ComboDAO chỉ lưu Combo/ComboMon bằng các id món đã chọn, nối hai Class này, không truy vấn lại món.
+- Một combo chứa ít nhất một món; một món thuộc 0..* combo, association kèm Association Class ở cả phân tích/thiết kế. ERD có bảng nối kỹ thuật ComboMon với PK ghép (comboId,monAnId), ComboMon được thể hiện là lớp liên kết, không tự thêm thuộc tính nghiệp vụ riêng; thiết kế có combo/monAn và getter/setter, Combo giữ List<ComboMon>. Chống lặp món trong nháp; lỗi một dòng rollback cả combo; FK không tự bảo đảm combo có món. 7 Class/10 Package, 3 bảng/2 FK.
+- Cập nhật gộp View ngày 09/12/2026: QuanLyComboView giữ các trường/phương thức của phần thêm/sửa, không tham chiếu View con đã gộp. Hiện có 7 Class/10 Package và 9 diagram.
+
+### Đề 23 — thống kê món ăn theo doanh thu
+
+- Bản hiện hành: [đề 23.md](<đề 23.md>), [đề 23.vpp](<đề 23.vpp>), `de_23_images`.
+- Bốn thực thể: MonAn, MonAnThongKe kế thừa MonAn chỉ thêm doanhThu; HoaDon (ngayThanhToan,trangThaiThanhToan,/tongTien), ChiTietHoaDon (soLuong,donGia,/thanhTien). Không phiếu đặt bàn/bàn/khách hàng.
+- SUM số lượng × đơn giá lịch sử của từng dòng đã thanh toán, lọc ngày thanh toán. Một lần gọi được cụ thể hóa là một ChiTietHoaDon; không gộp mất các dòng cùng món/khác giá. Mở hóa đơn phải tải toàn bộ dòng, kể cả món khác; tổng hóa đơn có thể khác phần doanh thu của món đang chọn.
+- BaoCaoView → ThongKeMonAnView → ChiTietHoaDonView. Một ThongKeMonAnDAO phụ trách tổng hợp/danh sách lần gọi/đọc hóa đơn; tên/thông tin món lấy qua MonAnDAO, không lặp truy vấn MonAn ở DAO báo cáo. 10 Class/13 Package, 3 bảng/2 FK.
+
+### Đề 24 — thống kê khách hàng theo doanh thu
+
+- Bản hiện hành: [đề 24.md](<đề 24.md>), [đề 24.vpp](<đề 24.vpp>), `de_24_images`.
+- Năm thực thể: MonAn, KhachHang (hoTen), KhachHangThongKe kế thừa KhachHang chỉ thêm doanhThu, HoaDon (ngayThanhToan,trangThaiThanhToan,/tongTien), ChiTietHoaDon (soLuong,donGia,/thanhTien). Không thông tin đăng ký/thẻ/điện thoại/bàn.
+- Một lần khách gọi được cụ thể hóa bằng một hóa đơn. Chỉ tập hóa đơn gắn khách hàng xác định; tổng chi tiết đã thanh toán theo khoảng ngày. Danh sách lấy đầu hóa đơn để tránh lặp do JOIN nhiều dòng; DAO tải đủ chi tiết khi tính /tongTien và mở hóa đơn.
+- Có BaoCaoView, View thống kê và View chi tiết. ThongKeKhachHangDAO đọc khách hàng/hóa đơn/chi tiết và trả thống kê; MonAnDAO cung cấp nhãn món khi xem hóa đơn. Không tạo thêm KhachHangDAO/HoaDonDAO khi không có trách nhiệm tra cứu độc lập. 11 Class/14 Package, 4 bảng/3 FK.
+
+### Đề 25 — thống kê nhà cung cấp theo lượng nhập
+
+- Bản hiện hành: [đề 25.md](<đề 25.md>), [đề 25.vpp](<đề 25.vpp>), `de_25_images`.
+- Sáu thực thể: MonAn phục vụ tìm riêng; NhaCungCap (ten), NhaCungCapThongKe kế thừa NhaCungCap chỉ thêm soLuongNhap; NguyenLieu (ten), HoaDonNhap (ngayNhap,/tongTien), ChiTietNhap (soLuong,donGia,/thanhTien).
+- SUM soLuong DECIMAL(12,3), không đếm hóa đơn/dòng hay cộng tiền. Lọc ngayNhap; danh sách các lần nhập là các đầu hóa đơn duy nhất; mở hóa đơn đọc đủ dòng và tên nguyên liệu. Giữ dòng cùng nguyên liệu khác giá, không unique cặp.
+- Ghi rõ giả thiết lượng được chuẩn hóa về cùng một đơn vị báo cáo; không cộng trực tiếp kg/lít hoặc tự dựng hệ thống quy đổi ngoài đề. Không trạng thái thanh toán vì thống kê lượng nhập không dùng.
+- Một ThongKeNhaCungCapDAO đọc nhà cung cấp/đầu nhập/chi tiết/nguyên liệu và trả thống kê; không có DAO danh mục độc lập bị chồng chéo. Có BaoCaoView trước View thống kê. 12 Class/15 Package, 5 bảng/3 FK.
+
+### Kiểm tra chung và bố cục
+
+- Đề 23–25 dùng khoảng [đầu ngày bắt đầu, đầu ngày sau kết thúc); giữ đối tượng có phát sinh kể cả giá/chỉ tiêu bằng 0, tách đối tượng trùng tên theo id. Đề 23–24 chỉ DA_THANH_TOAN, ngày thanh toán nullable ở hóa đơn chờ và CHECK thống nhất ngày/trạng thái. Không bảng thống kê/cột tổng suy dẫn lưu lặp.
+- Đã kiểm tra mô hình native: số diagram/Class/Package/bảng/FK, thuộc tính/phương thức, kế thừa, trách nhiệm DAO, bội số, hình ảnh và IDs/hash tái sử dụng. Đã chạy 32 truy vấn SQL trong Markdown bằng fixture SQLite với ngày biên, tên trùng/ký tự đặc biệt, trạng thái, giá lịch sử/dòng lặp, lượng lẻ, FK, rollback và bảng nối. Đây không phải kiểm thử ứng dụng Java/JDBC/MySQL hoàn chỉnh.
+- Khi bố trí lại hình, không cho đường nối xuyên Class/bảng trung gian. Đường DAO–Model đi trong khoảng trống giữa các cột; các FK cùng vào một bảng phải có điểm neo khác nhau, để không chồng đoạn cuối hoặc che ký hiệu 1..*/0..*. Rà cả ảnh VP cuối và dữ liệu VPP; đổi tọa độ không đổi quan hệ/bội số.
+
+## Đề 26 — bắt đầu GaraMan, ngày 03/12/2026
+
+- Người dùng yêu cầu làm tiếp **một đề** sau nhóm RestMan 18–25. Bản hiện hành: [đề 26.md](<đề 26.md>), [đề 26.vpp](<đề 26.vpp>), ảnh `de_26_images`; đối chiếu bản gốc/PDF trang 27. Không tự làm cả nhóm GaraMan trong yêu cầu này.
+- Phạm vi giữ Câu 1.a–b, 2.a–b, 3.b, 4.a, 5.a–b. Đề đặt tên tìm dịch vụ nhưng luồng nêu rõ dịch vụ/phụ tùng; làm đủ cả hai trong một use case tìm, use case còn lại là nhập phụ tùng. Tìm trả hai nhóm; chọn theo loại + id vì hai bảng có thể trùng id.
+- Dùng Đề 21 làm nền, giữ 13 Class IDs sau đổi tên/thành viên và 4 diagram IDs phù hợp. Cả 9 hình xuất lại bằng VP vì đổi GaraMan/dữ liệu/chức năng; không giữ ảnh có nhãn RestMan. Có Markdown/VPP và 18 PNG/SVG; không Word/ZIP.
+- Năm thực thể: DichVu (ten,moTa,donGia); PhuTung (ten,moTa,giaBan); NhaCungCap (ten); HoaDonNhap (trangThaiThanhToan,/tongTien); ChiTietNhap (soLuong:int,donGia,/thanhTien). Ba trường chi tiết dịch vụ/phụ tùng là phương án cụ thể hóa vì đề không liệt kê; giá bán dùng xem chi tiết và nhập khi thêm phụ tùng mới, khác giá nhập của từng dòng.
+- PhuTung là cùng một Class/bảng dùng cho cả tìm kiếm và nhập; không tạo lớp/bảng danh mục riêng ở mỗi module. DichVu không liên quan nghiệp vụ tới hóa đơn nhập. Không thêm tồn kho/ngày nhập/xe/lịch hẹn/khách hàng/nhân viên kỹ thuật/hãng/Service ngoài hai chức năng.
+- Số lượng được chọn theo chiếc, nguyên dương; giá dịch vụ/giá bán/giá nhập BigDecimal/DECIMAL(12,2), không âm. Nhiều dòng cùng phụ tùng khác giá nhập được phép, không unique cặp hóa đơn–phụ tùng. Tổng từ giá nhập lịch sử, không dùng/cập nhật giaBan khi nhập đơn giá của dòng.
+- DichVuDAO timTheoTen/getById; PhuTungDAO timTheoTen/getById/them dùng chung hai chức năng; NhaCungCapDAO timTheoTen/them. HoaDonNhapDAO chỉ lưu đầu/chi tiết và xacNhanDaThanhToan, không tra lại danh mục thay DAO chuyên trách; không nối tới PhuTung/NhaCungCap chỉ vì FK.
+- TimDichVuPhuTungView gọi hai DAO và đọc đúng loại đã chọn. NhapPhuTungView giữ nháp, mở đủ ThemNhaCungCapView/ThemPhuTungView; hai View thêm trả đối tượng có id. Thêm phụ tùng nhập cả tên/mô tả/giá bán vì dùng chung danh mục tìm kiếm. Lớp biên/DAO/Model có thuộc tính và phương thức, Class thường không tag entity/interface.
+- Lưu đầu và ít nhất một dòng nguyên tử, CHUA_THANH_TOAN; lỗi rollback, commit mới gán id/báo thành công. In lại cùng id; thực trả tiền rồi mới cập nhật DA_THANH_TOAN có điều kiện; lỗi ghi sau chi tiền không trả lại lần nữa. Thêm danh mục là thao tác riêng, không tự xóa khi hủy nháp hóa đơn.
+- Câu 2 ba association có bội số: HoaDonNhap 0..*—1 NhaCungCap; HoaDonNhap 1—1..* ChiTietNhap; ChiTietNhap 0..*—1 PhuTung. Thiết kế aggregation HD—NCC, CT—PhuTung và composition HD—CT. Id/tham chiếu chỉ thiết kế/ERD; suy dẫn không lưu thành cột.
+- 13 Class/16 Package, 9 diagram, 5 bảng/3 FK; NOT NULL, không unique tên. Client Web Browser → HTTP/HTTPS → J2EE Container/Tomcat (GaraMan.war, JSP/Servlet, DAO/Model) → JDBC → MySQL/GaraMan; không JVM/JAR ở Client.
+- Đã kiểm tra thuộc tính/phương thức, bội số/DAO, khóa/ràng buộc, IDs tái sử dụng, đủ 18 ảnh và liên kết Markdown; kiểm tra số hình Class theo từng diagram để bắt bản vẽ lặp, chồng hình, đường nối xuyên hình/tọa độ âm. Đã chạy 10 SQL minh họa bằng fixture SQLite: hai loại cùng id, một nhóm rỗng, trùng tên/ký tự LIKE, thêm rồi đọc, giá lịch sử/dòng lặp, rollback/FK/lượng/giá và thanh toán lặp. Không tuyên bố đã chạy Java/JDBC/MySQL hoàn chỉnh.
+- Khi giữ diagram ID nhưng thay bố cục, không mặc định removeDiagramElement xóa hẳn view. Với hình Class không lồng gói, xóa connector view trước rồi shape view bằng deleteViewOnly; kiểm tra diagram rỗng trước khi dựng lại và đối chiếu số shape/ảnh cuối. Không áp dụng thao tác xóa riêng lẻ này cho Package lồng nhau ở chế độ headless.
+
+## Hoàn thành nhóm GaraMan — Đề 27–31, ngày 04/12/2026
+
+- Người dùng yêu cầu làm các đề còn lại cùng chủ đề sau Đề 26. Đã rà bộ 37 đề: GaraMan là Đề 26–31; lần này hoàn thành 27–31, không chuyển sang chủ đề Đề 32. Yêu cầu mới mở rộng phạm vi một đề đã ghi ở mục Đề 26.
+- Mỗi bài giữ Câu 1.a–b, 2.a–b, 3.b, 4.a, 5.a–b: 9 diagram VP, 18 PNG/SVG, Markdown/VPP chỉnh sửa được; không Word/ZIP. Hai use case và hai hình lớp thiết kế chức năng riêng, có cả thiết kế thực thể, ERD, gói và triển khai. Các phần tử con trong gói vẫn là Package chứa Class.
+- Tái sử dụng theo chuỗi: 27/28 lấy 26 làm nền; 29/31 lấy phần đặt lịch của 27; 30 lấy phần tìm của 28 đã bỏ thao tác thêm. Giữ 4 diagram IDs phù hợp ở mỗi bài, Class nguồn còn dùng sau đổi tên/xét lại thành viên. Dùng nguyên mô hình/PNG/SVG tương đương: 27 dùng triển khai; 28 dùng use case tìm và triển khai; 29–31 dùng use case/chức năng thiết kế đầu và triển khai. Các hình thay đổi xuất native VP; không sửa bài 26.
+
+### Đề 27 — đặt lịch và nhận xe vào sửa
+
+- Bản hiện hành: [đề 27.md](<đề 27.md>), [đề 27.vpp](<đề 27.vpp>), `de_27_images`. Sáu thực thể chính: LichHen (ngayGio,hoTen,soDienThoai), KhachHang (hoTen,soDienThoai), DichVu (ten), PhuTung (ten), NhanVienKyThuat (hoTen), PhieuTiepNhan (không thuộc tính nghiệp vụ riêng; thiết kế có id/tham chiếu/hai danh sách).
+- Thông tin cá nhân họ tên/điện thoại là phương án cụ thể hóa. LichHen lưu thông tin liên hệ từng lần hẹn; luồng đặt lịch không tạo hồ sơ KhachHang và luồng nhận xe không tra lịch hẹn, nên không tự thêm FK giữa hai nhóm. Không unique ngày giờ hẹn vì đề không giới hạn suất phục vụ; không tự thêm trạng thái duyệt/thời lượng/lịch rảnh.
+- Nhận xe: tìm/thêm khách, lặp tìm/chọn dịch vụ/phụ tùng theo tên, chọn một nhân viên kỹ thuật cho phiếu rồi lưu. Không thêm biển số/xe/giá/số lượng/ngày nhận vì luồng không nhập chúng; không diễn giải đây là hồ sơ xe đầy đủ. Tên trùng chọn theo id; dịch vụ/phụ tùng tách loại + id.
+- Hai nhóm lựa chọn mỗi nhóm 0..*, tổng phải >= 1. Chọn lại cùng loại/id không lặp; không bắt buộc có cả hai nhóm. Bổ sung hai lớp liên kết PhieuDichVu/PhieuPhuTung bằng Association Class theo yêu cầu 05/12/2026, kể cả khi chưa có thuộc tính nghiệp vụ riêng. Câu 2 hiện tên lớp, thiết kế giữ hai tham chiếu; hai bảng nối có PK ghép + hai FK.
+- KhachHangDAO, DichVuDAO, PhuTungDAO, NhanVienKyThuatDAO tra dữ liệu chuyên trách. PhieuTiepNhanDAO chỉ lưu đầu/hai bảng nối trong một transaction, nối PhieuTiepNhan/PhieuDichVu/PhieuPhuTung, không tra lại danh mục. FK/PK lỗi rollback toàn bộ. Có ThemKhachHangView trả khách có id; không Service.
+- Câu 2 bốn association và hai nét đứt Association Class; thiết kế giữ hai aggregation tới khách/nhân viên kỹ thuật, hai association nhiều–nhiều với lớp liên kết. Không composition/kế thừa. Tám lớp ở phần thực thể gồm sáu lớp chính/hai lớp liên kết; 17 Class/20 Package, 8 bảng/6 FK.
+
+### Đề 28 — tìm dịch vụ/phụ tùng và nhận thanh toán
+
+- Bản hiện hành: [đề 28.md](<đề 28.md>), [đề 28.vpp](<đề 28.vpp>), `de_28_images`. Sáu thực thể: DichVu (ten,moTa,donGia), PhuTung (ten,moTa,giaBan), KhachHang (hoTen), HoaDon (trangThaiThanhToan,/tongTien), ChiTietDichVu (donGia), ChiTietPhuTung (soLuong:int,donGia,/thanhTien).
+- Hai nhóm dòng hóa đơn tách rõ: dịch vụ tính đơn giá cho một lần dùng, phụ tùng tính số lượng × đơn giá. Mỗi nhóm 0..*, tổng ít nhất một dòng. Giá dòng là giá lịch sử; bổ sung trước xác nhận lấy giá hiện tại qua DAO chuyên trách và sao chép vào dòng mới, không định giá lại dòng cũ. Cho phép dòng cùng đối tượng/khác giá, không unique cặp.
+- Một khách nhiều hóa đơn: tìm theo tên/chọn id khách, lấy danh sách hóa đơn chưa nhận tiền rồi chọn id hóa đơn. KhachHang chỉ họ tên, không điện thoại/xe/phiếu tiếp nhận/kỹ thuật/lịch hẹn trong module thu tiền.
+- Trạng thái dùng trực tiếp: CHUA_THANH_TOAN còn được bổ sung; chotHoaDon khóa đầu, đọc đủ hai nhóm, kiểm tra không rỗng, cập nhật CHO_NHAN_TIEN và trả bản đã chốt sau commit để in. DA_THANH_TOAN chỉ sau thực nhận tiền. CHO_NHAN_TIEN chưa phải đã thanh toán; nội dung đã chốt không được bổ sung từ màn hình khác.
+- Mọi luồng bổ sung/chốt khóa cùng đầu hóa đơn bằng SELECT ... FOR UPDATE trong một transaction InnoDB, đọc trạng thái hiện hành. Lỗi một dòng rollback phần bổ sung; chốt/in lại dùng cùng id; cập nhật nhận tiền có điều kiện từ CHO_NHAN_TIEN, gọi lặp đối chiếu trạng thái, không thu tiền lại sau lỗi ghi. Không tạo hóa đơn mới ở module này.
+- HoaDonDAO quản lý đầu/hai nhóm dòng/chốt/ghi nhận, không tra lại khách hoặc danh mục; View dùng KhachHangDAO, DichVuDAO, PhuTungDAO. Không DAO chi tiết hoặc Service. Hai composition HD–chi tiết, ba aggregation theo tham chiếu; Câu 2 association. 12 Class/15 Package, 6 bảng/5 FK. Không ngày thanh toán vì đề không lọc ngày.
+
+### Đề 29 — đặt lịch và thống kê dịch vụ/phụ tùng theo doanh thu
+
+- Bản hiện hành: [đề 29.md](<đề 29.md>), [đề 29.vpp](<đề 29.vpp>), `de_29_images`. Tám thực thể: LichHen; DichVu/PhuTung chỉ ten; DichVuThongKe/PhuTungThongKe kế thừa lớp tương ứng, chỉ thêm doanhThu; HoaDon (ngayThanhToan,trangThaiThanhToan,/tongTien); hai loại chi tiết như Đề 28, có tham chiếu ngược hóa đơn để mở lần dùng.
+- Doanh thu dịch vụ SUM(donGia dòng), phụ tùng SUM(soLuong*donGia); một lần dùng là một dòng chi tiết đúng loại. Hai nhóm riêng theo loại + id, không gộp id/tên giống nhau. Dùng giá lịch sử, không giá hiện tại, không đếm lượt thay tiền.
+- Chọn ngày thanh toán làm mốc vì đề chưa ấn định. Chỉ DA_THANH_TOAN trong [đầu ngày bắt đầu, đầu ngày sau kết thúc), giữ đối tượng phát sinh giá 0; thống kê và các lần dùng giữ cùng phạm vi. Chọn lần dùng mở toàn bộ hai nhóm trên hóa đơn, không lọc còn đối tượng đang thống kê.
+- BaoCaoView → ThongKeDichVuPhuTungView → ChiTietHoaDonView. Một DAO báo cáo đọc tên danh mục/hóa đơn/các dòng và trả hai lớp thống kê; không DAO danh mục độc lập để chồng chéo. Không bảng/cột thống kê lưu riêng. 14 Class/17 Package, 6 bảng/4 FK; bốn association + hai generalization ở Câu 2, thiết kế hai composition/hai aggregation và kế thừa.
+
+### Đề 30 — tìm dịch vụ/phụ tùng và thống kê khách hàng theo doanh thu
+
+- Bản hiện hành: [đề 30.md](<đề 30.md>), [đề 30.vpp](<đề 30.vpp>), `de_30_images`. Bảy thực thể: DichVu/PhuTung có ba trường chi tiết cho tìm kiếm; KhachHang chỉ hoTen; KhachHangThongKe kế thừa và chỉ thêm doanhThu; HoaDon (ngayThanhToan,trangThaiThanhToan,/tongTien); ChiTietDichVu, ChiTietPhuTung.
+- Bài cụ thể hóa một lần sửa báo cáo bằng một hóa đơn gắn khách hàng xác định. Nếu thực tế một lần sửa có nhiều hóa đơn thì cần bổ sung định danh lần sửa; không suy diễn mô hình tối giản bao quát trường hợp đó. Không thêm điện thoại/thẻ/xe/phiếu tiếp nhận vào module.
+- Cộng tiền hai nhóm bằng UNION ALL rồi nhóm theo khách/id trong cùng khoảng ngày thanh toán đã trả. Không JOIN đồng thời hai nhóm chi tiết gây nhân chéo, không UNION làm mất dòng có số tiền giống nhau. Danh sách lần sửa SELECT đầu hóa đơn để không lặp; tổng các lần bằng doanh thu khách. Mở hóa đơn đọc cả hai nhóm và tính theo giá dòng.
+- Có BaoCaoView trước View thống kê và View chi tiết. ThongKeKhachHangDAO đọc khách/đầu/các dòng, không truy vấn tên dịch vụ/phụ tùng; View chi tiết dùng hai DAO danh mục đã có cho tìm kiếm. Không tạo DAO khách/hóa đơn độc lập cho cùng báo cáo. 14 Class/17 Package, 6 bảng/5 FK; Câu 2 năm association + generalization, thiết kế hai composition/ba aggregation và kế thừa.
+
+### Đề 31 — đặt lịch và thống kê nhà cung cấp theo lượng nhập
+
+- Bản hiện hành: [đề 31.md](<đề 31.md>), [đề 31.vpp](<đề 31.vpp>), `de_31_images`. Sáu thực thể: LichHen; NhaCungCap (ten); NhaCungCapThongKe kế thừa chỉ thêm soLuongNhap:long; HoaDonNhap (ngayNhap,/tongTien); ChiTietNhap (soLuong:int,donGia,/thanhTien); PhuTung chỉ ten.
+- Chỉ tiêu SUM soLuong theo nhà cung cấp/ngayNhap trong khoảng gồm hai đầu ngày; không đếm phiếu/dòng, không cộng tiền. Số lượng theo chiếc như Đề 26, không trộn đơn vị; dùng long cho tổng để không giới hạn ở int của từng dòng. Đơn giá nhập dùng xem hóa đơn lịch sử, không giaBan hiện tại.
+- Danh sách lần nhập lấy đầu duy nhất; mở hóa đơn tải đủ dòng, kể cả cùng phụ tùng khác giá; không unique cặp. NgayNhap cần cho module này, không mang quyết định bỏ ngày của chức năng nhập Đề 26 sang. Không trạng thái thanh toán vì thống kê lượng không phụ thuộc trả tiền.
+- Một ThongKeNhaCungCapDAO đọc đủ nguồn/tên, không DAO danh mục độc lập. Có BaoCaoView và View chi tiết hóa đơn; lớp thống kê từ Câu 2 tới thiết kế/gói, không bảng riêng. LichHen độc lập với nhóm nhập. 12 Class/15 Package, 5 bảng/3 FK; ba association + generalization, thiết kế hai aggregation/một composition và kế thừa.
+
+### Kiểm tra và hình xuất
+
+- Đề 29/30 cho ngày thanh toán NULL khi CHUA_THANH_TOAN/CHO_NHAN_TIEN, bắt buộc có ngày khi DA_THANH_TOAN; CHECK đồng bộ ngày/trạng thái. Các tổng suy dẫn/thống kê không có cột/bảng lưu lặp. Các hình triển khai cùng GaraMan Browser → HTTP/HTTPS → J2EE/Tomcat → JDBC → MySQL, không JVM/JAR ở Client.
+- Đã kiểm tra native VP: tập Class/thành viên, trách nhiệm DAO, bội số/kế thừa/aggregation/composition, bảng/PK/FK/check/nullability, số shape không lặp, nguồn IDs/hash ảnh tái sử dụng và 9 liên kết ảnh mỗi Markdown. Đã chạy 45 truy vấn minh họa bằng fixture SQLite: hai loại cùng id/tên, thêm/chọn/PK/FK/rollback, chốt–nhận tiền lặp, giá lịch sử, hóa đơn nhiều dòng cả hai nhóm, tiền 0, ngày biên, tổng lượng vượt int. Không coi đây là chạy ứng dụng Java/JDBC hoặc kiểm thử khóa đồng thời MySQL.
+- Đường nối các quan hệ thực thể/ERD phải riêng biệt, không đi chung đoạn làm hiểu thành một nhánh, không xuyên hình hoặc ra tọa độ âm. Dùng điểm neo riêng theo từng cạnh và khoảng đi dây riêng; kiểm tra cả giao hình và chồng đoạn giữa các quan hệ. Việc chỉnh tọa độ không đổi dữ liệu/bội số hoặc hình thoi.
+
+## Lớp liên kết nhiều–nhiều — Đề 27, yêu cầu ngày 05/12/2026
+
+- Khi thể hiện bảng trung gian trên sơ đồ lớp theo yêu cầu này, dùng **Association Class**: một ô Class nối nét đứt vào đường association nhiều–nhiều. Không dùng dependency, không nối nét đứt trực tiếp giữa hai thực thể và không tự thêm thuộc tính để hợp thức hóa lớp liên kết.
+- Đề 27 có PhieuDichVu gắn PhieuTiepNhan–DichVu và PhieuPhuTung gắn PhieuTiepNhan–PhuTung. Hai lớp xuất hiện đồng bộ ở danh sách/lớp thực thể, thiết kế chức năng, thiết kế thực thể và gói Model. Câu 2 chỉ tên lớp liên kết; thiết kế có hai tham chiếu, constructor/getter/setter; không id riêng/số lượng/đơn giá/ngày ngoài đề.
+- PhieuTiepNhan giữ List<PhieuDichVu>/List<PhieuPhuTung>. PhieuTiepNhanDAO lưu cả đầu và hai loại liên kết, nối ba Class đó; việc này không thêm trách nhiệm đọc danh mục DichVu/PhuTung. Chưa cần DAO liên kết riêng khi mọi dòng đi cùng đầu phiếu.
+- Hai association nhiều–nhiều dùng chung mô hình ở phân tích/thiết kế với Association Class; không thêm hai đường 1–n trùng nghĩa. Hai quan hệ tới KhachHang/NhanVienKyThuat vẫn dùng aggregation ở thiết kế. ERD giữ hai bảng nối và PK ghép đã có, không đổi dữ liệu/SQL.
+- Sửa đúng đề 27.md/vpp và bốn cặp PNG/SVG hiện có: lớp phân tích, thiết kế nhận xe, thiết kế thực thể, gói. Giữ 9 diagram IDs, 15 Class IDs cũ; thêm hai Class và hai gói con Model, tổng 17 Class/20 Package. ERD, use case, đặt lịch, triển khai và các đề khác giữ nguyên.
+- Kiểm tra native VP có model type AssociationClass nối từ Class tới Association, nét đứt không mũi tên gắn vào đường quan hệ. Đường phải bắt đầu ở cạnh gần quan hệ: lớp nằm trên đường thì nối từ cạnh dưới để không đi xuyên chính ô lớp. Không chỉ vẽ nét đứt bằng dependency hoặc chỉnh ảnh ngoài VP.
+
+## ComboMon — cập nhật Đề 22 ngày 09/12/2026
+
+- Theo yêu cầu người dùng, bổ sung **ComboMon bằng Association Class** trên quan hệ Combo—MonAn: ô Class nối nét đứt vào đường association. Bội số vẫn 0..* ở đầu Combo, 1..* ở đầu MonAn; dùng chung association/AssociationClass ở lớp phân tích, thiết kế combo và thiết kế thực thể. Thiết kế không giữ thoi aggregation trên quan hệ đã chuyển sang cách thể hiện này.
+- Câu 2 có ba lớp: MonAn, Combo, ComboMon; ComboMon không có thuộc tính nghiệp vụ riêng. Thiết kế chỉ thêm hai tham chiếu combo/monAn, constructor/getter/setter; không id riêng/số lượng/giá. Combo giữ danhSachMon:List<ComboMon>, themMon(MonAn) tạo liên kết không trùng món.
+- ComboDAO lưu Combo/ComboMon trong cùng transaction và nối hai Class này; không nối/tra lại MonAn thay MonAnDAO. Bảng ComboMon/PK ghép/hai FK và năm SQL minh họa giữ nguyên. Không tự thêm tên/giá combo, ưu đãi hoặc số lượng món.
+- Đồng bộ Markdown, VPP và bốn cặp PNG/SVG hiện có: lớp thực thể, thiết kế combo, thiết kế thực thể, gói. Tổng 8 Class/11 Package, vẫn 9 diagram, 3 bảng/2 FK. Giữ 7 Class IDs/9 diagram IDs nguồn; các hình use case, thiết kế tìm, ERD và triển khai giữ nguyên. Không sửa ngược các đề khác trong yêu cầu này.
+
+## Phân biệt lớp liên kết thuần và lớp chi tiết — chốt ngày 09/12/2026
+
+- Quy ước trình bày người dùng vừa chốt áp dụng cho các bài hiện có và bài tiếp theo: nếu một lớp chỉ biểu diễn cặp liên kết nhiều–nhiều, chỉ có khóa/tham chiếu của hai bên và không có thuộc tính nghiệp vụ riêng, thể hiện bằng **Association Class** ở sơ đồ phân tích. Ô Class nối nét đứt vào đường association nhiều–nhiều. Khi chuyển sang thiết kế được phép hiện thực Class liên kết độc lập với hai quan hệ 1–n theo phần làm rõ khi chấm Đề 22 phía trên.
+- Nếu lớp chi tiết có dữ liệu riêng trực tiếp dùng trong module như soLuong, donGia, tienPhat, giữ cách biểu diễn Class độc lập với hai quan hệ 1–n. Không tự thêm dữ liệu để có cớ giữ hai quan hệ này; không tính id, FK, tham chiếu, danh sách hoặc getter/setter là thuộc tính nghiệp vụ riêng.
+- Phải xét vai trò nghiệp vụ, không chỉ đếm FK: đầu đơn/đầu phiếu quản lý một lần giao dịch và danh sách chi tiết không tự trở thành lớp liên kết thuần chỉ vì module không cần thêm trường nghiệp vụ vào đầu phiếu.
+- Quy tắc này dành cho sơ đồ lớp. ERD vẫn giữ bảng nối và hai khóa ngoại đúng cấu trúc quan hệ; không thay FK bằng nét đứt UML trong ERD. Khi sửa hình lớp, đồng bộ các hình phân tích/thiết kế liên quan, DAO, gói, Markdown và mô hình VP; không vẽ nét đứt bằng Dependency.
+- Đã rà thuộc tính của các lớp thực thể và cột PK/FK trong các bản Đề 2–31 hiện có sau khi người dùng làm rõ tiêu chí. Các liên kết thuần tìm thấy: ComboMon (Đề 22), PhieuDichVu và PhieuPhuTung (Đề 27), đều đã là Association Class native VP và không có hai đường 1–n thay thế. Các ChiTietMuon/Tra/Nhap/DonHang/DatMon/HoaDon/DichVu/PhuTung còn lại đều có thuộc tính nghiệp vụ riêng, vì vậy không có hình bổ sung cần chuyển trong lượt rà này.
+- Nhận xét trước đó rằng dùng hai quan hệ 1–n là đủ đã thiếu điều kiện phân biệt liên kết thuần với lớp chi tiết theo quy ước của người dùng; không dùng nhận xét đó để giữ một lớp liên kết chỉ có khóa ở những bài sau.
+
+## Đề 32 — bắt đầu ShopMan, ngày 10/12/2026
+
+- Bản hiện hành: [đề 32.md](<đề 32.md>), [đề 32.vpp](<đề 32.vpp>), `de_32_images`. Giữ Câu 1.a–b, 2.a–b, 3.b, 4.a, 5.a–b; 9 diagram, 18 PNG/SVG, không Word/ZIP.
+- Hai chức năng: khách hàng đăng ký thành viên; **nhân viên quản lý** nhập hàng từ nhà cung cấp. Đã đối chiếu Đề 32 gốc: khác Đề 7 ở hệ thống/tác nhân và có thanh toán sau lưu/in, không kết thúc ngay ở in hóa đơn.
+- Dùng Đề 7 làm nền, giữ 11 Class IDs, 9 diagram IDs và cấu trúc 14 Package. Dùng nguyên hai cặp ảnh/mô hình 03a_design_register, 06_packages; xuất lại 7 hình khác bằng native VP. Không sửa bài nguồn.
+- Năm thực thể: KhachHang (hoTen,soDienThoai), MatHang (ten), NhaCungCap (ten), HoaDonNhap (trangThaiThanhToan,/tongTien), ChiTietNhap (soLuong:int,donGia:BigDecimal). Họ tên/SĐT, SĐT unique và số lượng nguyên là phương án tối giản có ghi rõ vì đề không ấn định chi tiết trường. Không ngày nhập, tồn kho, giá bán, tài khoản/nhân viên/đơn bán hàng hoặc thống kê ngoài module.
+- NhapMatHangView giữ hóa đơn nháp và các lựa chọn, thêm NCC/mặt hàng tại chỗ khi chưa có, không thêm View quản lý chỉ để mở form. Các hàm xacNhan/inHoaDon/xacNhanThanhToan không tham số lấy dữ liệu từ thuộc tính private trong cùng View. Giữ đúng hai chức năng độc lập với hai hình use case và hai hình thiết kế.
+- KhachHangDAO có timTheoSoDienThoai/them; NhaCungCapDAO, MatHangDAO tìm/thêm danh mục và gán id; them trả void theo mô hình nguồn, báo lỗi khi lưu thất bại. HoaDonNhapDAO.luu trả boolean, lưu đầu và mọi chi tiết trong một transaction, nối HoaDonNhap/ChiTietNhap; không tra/ghi lại danh mục thay DAO chuyên trách.
+- Lưu trạng thái CHUA_THANH_TOAN rồi in hóa đơn, nhân viên thực trả tiền, sau đó xacNhanDaThanhToan(id) cập nhật có điều kiện sang DA_THANH_TOAN. Không coi in/lưu/cập nhật trạng thái là tự thu/chi tiền. In lỗi dùng lại hóa đơn đã lưu; ghi nhận trạng thái lỗi thì đối chiếu cùng id, không trả tiền lần hai.
+- Câu 2 ba association có bội số; thiết kế hai aggregation theo tham chiếu và composition HoaDonNhap–ChiTietNhap. ChiTietNhap có số lượng/đơn giá riêng nên giữ Class chi tiết với hai quan hệ 1–n. KhachHang độc lập với nhóm nhập.
+- ERD 5 bảng/3 FK, thêm duy nhất trạng thái thanh toán so với nguồn Đề 7; NOT NULL, unique SĐT, số lượng dương/giá không âm, CHECK hai trạng thái. Không lưu tổng suy dẫn; cho nhiều dòng cùng mặt hàng/khác giá, không unique cặp hóa đơn–mặt hàng. FK đơn lẻ không đảm bảo đầu hóa đơn có dòng, phải kiểm tra ở giao dịch ứng dụng.
+- Triển khai ShopMan: Browser → HTTP/HTTPS → Application Server/J2EE Container/Tomcat, ShopMan.war → JDBC → MySQL/ShopMan. Khi đổi tên kiểm tra cả Node mang stereotype executionEnvironment, không chỉ model type ExecutionEnvironment.
+- Kiểm tra native: 9 diagram/11 Class/14 Package/5 bảng/3 FK, ID nguồn, thành viên lớp, bội số, DAO, hình học đường nối và hash ảnh dùng lại. Chín SQL minh họa được chạy bằng fixture SQLite với trùng SĐT, tên trùng/ký tự đặc biệt, dòng cùng mặt hàng khác giá, giá 0, FK/CHECK, rollback và cập nhật thanh toán lặp; không coi là chạy ứng dụng Java/JDBC/MySQL hoàn chỉnh.
 
 ## 1. Phạm vi người dùng đang làm
 
