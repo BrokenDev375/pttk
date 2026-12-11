@@ -1,8 +1,32 @@
 # Kim chỉ nam dự án ôn tập PTTKHTTT
 
-Cập nhật: 10/12/2026.
+Cập nhật: 11/12/2026.
 
 Tài liệu này ghi lại các quyết định người dùng đã chốt. Áp dụng cho thư mục `ôn tập` và các bài làm Markdown/Word, mô hình VP, các ảnh biểu đồ, thư mục `src` tại đây. Không tự áp dụng thay đổi sang `Bo_37_De`, các bản Word khác hoặc file ZIP.
+
+## Ưu tiên mới nhất — Câu 2 của cả 37 đề, ngày 11/12/2026
+
+- Người dùng bổ sung: hình Câu 2 cần có một số phương thức khởi tạo/lấy kết quả. Bản hiện hành hiển thị constructor và getter/hàm tính kết quả tương ứng các thuộc tính nghiệp vụ đang dùng; không tự thêm setter, CRUD, phương thức DAO hoặc thao tác giao diện vào thực thể phân tích.
+- Các yêu cầu cũ về ẩn toàn bộ phương thức hoặc chỉ hiện thuộc tính ở Câu 2 được thay bằng quyết định này. Vẫn giữ tối giản lớp/thuộc tính theo module, không thêm id/tham chiếu kỹ thuật vào ngăn thuộc tính phân tích.
+- Câu 2 của cả Đề 1–37 dùng association thường có bội số cho quan hệ liên kết, **không aggregation/composition**. Quyết định này thay ngoại lệ cũ của hình phân tích Đề 1/2. Không đổi các hình thiết kế Câu 3; aggregation/composition ở phần thiết kế tiếp tục theo quy ước đã chọn.
+- Giữ generalization của lớp thống kê và Association Class cho lớp nối thuần. Association Class không bị đổi thành dependency hoặc loại bỏ chỉ vì yêu cầu liên kết thường là association.
+- Đề 2–37: dùng lại constructor/getter đã có trong model, chỉ đổi cách hiện ở view Câu 2 và đi lại bố cục/đường nối. Đề 2 đổi riêng năm quan hệ của hình Câu 2 về none; chúng không dùng chung model quan hệ với hình thiết kế.
+- Đề 1 hiện là đề 1.docx. Thay đúng ảnh Câu 2 trong Word; giữ các phần còn lại. Mô hình chỉnh sửa của hình Câu 2 được bổ sung thành diagram **02 - Lớp thực thể Đề 1**, trong đúng file ôn tập.vpp; không đổi các diagram luyện tập sẵn có, không tạo một bản Word khác.
+- Đề 1 giữ bốn lớp/thuộc tính của ảnh nguồn: TaiLieu(barcode,ten), DocGia(barcode), PhieuMuon(ngayMuon), ChiTietMuon(ngayTra,soLuong). NgayTra của ChiTietMuon là ngoại lệ dữ liệu cũ người dùng đã chấp nhận, không tự bỏ hoặc sửa các lỗi khác ngoài phạm vi lần này.
+- Đồng bộ phương thức tối thiểu trong 6 hình tổng thể, hai tài liệu tổng hợp và các báo cáo Markdown. File [KIEM_TRA_CAU_2_37_DE.md](KIEM_TRA_CAU_2_37_DE.md) là chỉ mục kiểm tra/kết quả. Không cập nhật Word de 14.docx/de 22.docx do người dùng tự luyện, Bo_37_De hoặc ZIP.
+- Kiểm tra constructor/getter thật trong ảnh VP, thuộc tính không tăng, các Class/diagram IDs của Đề 2–37 giữ nguyên, không hình thoi ở Câu 2, bội số/kế thừa/nét đứt giữ đúng, không giao ô/chồng đoạn. Toàn bộ diagram thiết kế/ERD/use case/gói/triển khai của các bài này giữ nguyên dữ liệu hiển thị.
+- File ~$ có thể sót từ phiên Word cũ. Trước khi yêu cầu đóng Word phải kiểm tra handle/file lock thực tế, không suy đoán chỉ từ tên file khóa.
+
+## Sơ đồ thực thể tổng thể 6 chủ đề — 11/12/2026
+
+- Theo yêu cầu tổng hợp của người dùng, có [THUC_THE_TONG_THE_6_CHU_DE.md](THUC_THE_TONG_THE_6_CHU_DE.md), một [VPP chứa 6 diagram](THUC_THE_TONG_THE_6_CHU_DE.vpp), PNG/SVG trong thuc_the_tong_the_images. Đây là bản đồ lớp phân tích để ôn các module của từng chủ đề, không phải ERD tích hợp hoặc thay bài cũ.
+- Sáu hình có tổng 86 Class theo scope từng Model: LibMan 12; QLST 13; CineMan 12; RestMan 17; GaraMan 18; ShopMan 14. Tách màu: xanh dương nghiệp vụ, xanh lá thống kê kế thừa, cam cách nhìn dữ liệu giao dịch báo cáo. Không coi tổng Class là số bảng.
+- Mỗi hình hợp các thuộc tính đã dùng trong các bài cùng chủ đề. Khi làm đề cụ thể phải lọc lại lớp/thuộc tính theo hai module, không mang nguyên hình tổng thể sang. Câu 2 dùng association/bội số, generalization và Association Class khi phù hợp; không thêm View/DAO/Service/id/FK/phương thức.
+- GiaoDichBan nguồn có đơn vị khác nhau: Đề 10/35 là dòng hàng, Đề 12/17 là lần mua của khách. Hình tổng hợp dùng tên GiaoDichBanMatHang/GiaoDichBanKhachHang để phân biệt cách nhìn; không tự ghép thuộc tính hoặc phát sinh các bảng lưu lặp.
+- LibMan tổng thể dùng PhieuMuon để gom lần mượn và suy ra DocGia của ChiTietMuon, không thêm đường trực tiếp dư thừa. Đề 2 riêng vẫn giữ cách bỏ đầu phiếu đã chốt. PhieuTra.ngayTra được ghi LocalDate trong tổng thể, tương ứng Date của bản nguồn, không để mất vì bộ lọc kiểu.
+- RestMan tổng thể cụ thể hóa khách ở HoaDon là 0..1 để không ép người đặt bàn phải có hồ sơ; tập hóa đơn báo cáo khách ở Đề 24 vẫn là tập đã xác định khách. Không tự thêm quan hệ công thức MonAn–NguyenLieu ngoài đề.
+- Không tự nối lịch hẹn–phiếu tiếp nhận–hóa đơn Gara hoặc DonHang–HoaDon ShopMan bằng quan hệ 1–1 khi các đề chưa xác định quy tắc liên thông. Các nhánh được giữ theo dữ liệu thực sự dùng, ghi rõ giới hạn trong tài liệu tổng hợp.
+- Kiểm tra đủ 6 hình, 86 Class, thuộc tính, bội số, kế thừa, 3 AssociationClass native, không giao hình/chồng đoạn quan hệ thường và neo nét đứt lên association. Các bài cũ, mô hình và ảnh của chúng được giữ nguyên.
 
 ## Đề 33–37 — hoàn thành ShopMan ngày 10/12/2026
 

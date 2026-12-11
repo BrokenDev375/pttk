@@ -311,6 +311,40 @@ Không chỉ căn cứ việc đề có gọi đúng tên lớp hay không: ChiT
 
 **Phòng tránh:** rà tên gói con theo ngữ nghĩa sau thay tên Class; đọc kiểu cột từ mô hình thực tế, không suy đoán bằng tên kiểu tương đương.
 
+## 34. Lọc thiếu kiểu ngày và kiểm tra chưa đủ đường nối khi tổng hợp
+
+**Sai sót trong bản dựng tạm ngày 11/12/2026:** bộ lấy thuộc tính chỉ xét LocalDate/LocalDateTime làm mất ngayTra:Date của PhieuTra trong dữ liệu trích ban đầu. Ngoài ra hình ShopMan thử có một đoạn kế thừa NCC chồng lên đường NCC–hóa đơn nhập; bộ kiểm tra Association Class lúc đầu còn giả định đầu cuối là _toShape như association thường nên chưa đọc được neo vào connector.
+
+**Đã sửa trước khi lưu bộ tổng thể:** đối chiếu lớp nguồn để giữ ngayTra, chuẩn hóa tên kiểu thành LocalDate trong hình tổng hợp; đổi vị trí lớp thống kê NCC để tách đoạn chồng; đọc _toConnector và tọa độ neo cuối toàn cục của Association Class. Kiểm tra lại đủ sáu hình native: không đường thường xuyên ô/chồng đoạn, nét đứt neo đúng association, lớp/thuộc tính và ảnh khớp.
+
+**Phòng tránh:** không giới hạn bộ lọc thuộc tính vào một cách đặt tên kiểu ngày. Không coi xuất ảnh thành công là hình học đã đúng. Phân biệt đầu cuối Class–Class với Class–connector; kiểm tra cả đường đi trong ô, đoạn trùng và điểm neo, rồi xem ảnh VP thực tế. Script Markdown thử còn lỗi chuỗi chưa đóng đã được sửa và chạy lại trước khi lưu tài liệu.
+
+## 35. Báo nhầm Word đang khóa chỉ từ tệp ~$ còn sót
+
+**Sai sót ngày 11/12/2026:** thấy ~$đề 1.docx rồi yêu cầu người dùng đóng Word, trong khi người dùng không mở bản đó. Tệp khóa có thời gian cũ; sự tồn tại của nó không chứng minh tài liệu đang mở.
+
+**Đã xử lý:** kiểm tra trực tiếp bằng mở đọc độc quyền và đóng handle ngay, xác nhận đề 1.docx và ôn tập.vpp đang truy cập được; báo lại người dùng không cần đóng gì. Thay ảnh Câu 2 vào đúng bản Word sau khi kiểm tra bản dựng, không tạo Word thay thế để né khóa và không tự xóa tệp khóa.
+
+**Phòng tránh:** kiểm tra khóa thực tế trước hỏi người dùng; phân biệt file ~$ tồn dư với handle đang mở. Trước ghi vẫn so khớp hash nguồn và kiểm tra lại khả năng truy cập.
+
+## 36. Tái mở dự án headless và đặt tên Class trước khi chuyển phạm vi
+
+**Sai sót trong bản thử Câu 2:** gọi openProject trong phiên VP đã mở seed làm xuất hộp thoại và HeadlessException. Khi dựng Câu 2 Đề 1, đặt tên lớp trước khi đưa vào Model riêng khiến tên trùng phạm vi cũ bị VP đổi thành Class2/Class3/Class4 dù constructor mang tên nghiệp vụ.
+
+**Đã sửa trước bàn giao:** dùng một phiên CLI cho mỗi dự án với seed được mở sẵn; đưa Class mới vào Model đích rồi mới đặt tên. Kiểm tra đủ bốn tên lớp trên native và ảnh, dựng lại ảnh Word từ kết quả đúng. Các lỗi dừng trong thư mục tạm.
+
+**Bổ sung kiểm tra:** metadata _modelViews của Generalization/AssociationClass thay đổi khi tạo lại connector view, nhưng endpoint và quan hệ nghiệp vụ giữ nguyên; không coi byte metadata khác là kế thừa bị đổi. Log PowerShell có thể là UTF-16, phải đọc đúng BOM. Giữ khoảng cách hình tổng thể vừa đủ cho constructor/getter để tránh ảnh quá lớn do nhân tọa độ máy móc.
+
+**Phòng tránh:** phân biệt thay model với đổi view, kiểm tra tên thật sau thao tác API, xem ảnh xuất và kiểm tra các diagram ngoài Câu 2 giữ nguyên. Quyết định hiện constructor/getter là yêu cầu mới của người dùng, không gọi việc ẩn phương thức trước đó là lỗi so với yêu cầu cũ.
+
+## 37. Thay cụm từ máy móc làm lệch quy tắc ẩn khóa kỹ thuật
+
+**Sai sót trong bản thử:** thay riêng cụm ẩn phương thức trong câu cũ có cả phương thức và khóa kỹ thuật khiến câu mới vô tình nói hiện cả khóa kỹ thuật, khác với hình đã dựng đúng.
+
+**Đã sửa trước bàn giao:** sửa theo toàn bộ ngữ cảnh câu và kiểm tra lại báo cáo; Câu 2 chỉ hiện thuộc tính nghiệp vụ cùng constructor/getter cần dùng, tiếp tục ẩn id và tham chiếu kỹ thuật. Không đổi nội dung từ Câu 3 trở đi.
+
+**Phòng tránh:** đối chiếu câu trước/sau mỗi thay thế và kiểm tra quy tắc chữ với ảnh, không chỉ kiểm tra hình.
+
 ## Quy trình ghi nhận từ nay
 
 1. Khi người dùng chỉ ra sai sót hoặc trợ lý tự phát hiện sai sót ảnh hưởng bài làm, bổ sung một mục vào báo cáo này.
